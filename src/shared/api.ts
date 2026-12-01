@@ -1,9 +1,12 @@
-// Every call X-Music offers other programs, described once: what it does and a JSON Schema for each argument, for the
-// local MCP server.
+// Every call X-Music offers, described once: what it does and a JSON Schema for each argument, for MCP and OpenAPI. The
+// library's calls run on the database wherever it is; the music folders', Picard's and the player's are host tables,
+// answered by the computer or server that has the files and the speakers.
 
-import type { ApiSpec, JsonSchema } from '@x-tech-laboratories/x-libs/api_spec'
+import type { ApiSpec, JsonSchema, MethodSpec } from '@x-tech-laboratories/x-app/api_spec'
 import { BUILTIN_FIELDS } from './fields.ts'
-import type { XMusicApi, XMusicHistoryApi } from './ipc.ts'
+import type {
+  GmbPreview, ImportReport, PicardHandoff, PicardSettings, PicardSetup, PlayerStatus, PlaylistRow, RepeatMode, Root, ScanReport
+} from './types.ts'
 
 // ============================================================================
 // Shapes
@@ -83,9 +86,9 @@ const resolutions: JsonSchema = {
 // Calls
 // ============================================================================
 
-export const x_music_api: ApiSpec<XMusicApi & XMusicHistoryApi> = {
-  get_app_info: { description: 'Gives X-Music\'s version and the versions of Electron, Chromium and Node it runs on.', params: [] },
-  get_library_stats: { description: 'Counts the tracks, files, albums and missing files in the library, with their total length in milliseconds and where the library database is.', params: [] },
+// The calls on the library, answered on the database wherever it is.
+export const library_api = {
+  get_library_stats: { description: 'Counts the tracks, files, albums and missing files in the library, with their total length in milliseconds.', params: [] },
   list_tracks: {
     description: 'Lists the tracks a filter lets through, in the order asked for: each with its id, title, artist, album, year, track number, length in milliseconds, rating 0 to 100 and play count.',
     params: [
@@ -178,9 +181,62 @@ export const x_music_api: ApiSpec<XMusicApi & XMusicHistoryApi> = {
     params: [{ name: 'batch_id', schema: { type: 'string', description: 'The batch id merge_tracks gave.' } }],
     destructive: true
   },
+  list_recent_merges: {
+    description: 'Lists the latest merges, newest first, undone ones included: each with its batch id, when in Unix milliseconds, the surviving track and the tracks it took in. undo_merge with a batch id puts that merge back.',
+    params: [{ name: 'limit', schema: { type: 'integer', minimum: 1, description: 'At most this many.' } }]
+  },
+  list_versions: {
+    description: 'Lists a track\'s versions, newest first: each change made to it, by a scan, an import, a merge or an undo, with the track as it was then.',
+    params: [{ name: 'item_id', schema: id_of('track') }]
+  },
+  list_recent_versions: {
+    description: 'Lists the latest changes to every track, newest first.',
+    params: [{ name: 'limit', schema: { type: 'integer', minimum: 1, description: 'At most this many.' } }]
+  },
+  restore_version: {
+    description: 'Puts a track back as it was in one of its versions, bringing it back if it was deleted. The restore is itself a version, so it can be undone the same way.',
+    params: [{ name: 'version_id', schema: id_of('version') }],
+    destructive: true
+  },
+  get_player_track: {
+    description: 'Gives a track as the player shows it: its title, artist, album, length in milliseconds and rating; null if there is no such track.',
+    params: [{ name: 'track_id', schema: id_of('track') }]
+  },
+  get_playable_media: {
+    description: 'Gives the file a track plays from on this host, with its part of the file and its ReplayGain, or null when it has none.',
+    params: [{ name: 'track_id', schema: id_of('track') }]
+  },
+  record_play: {
+    description: 'Counts a play of a track at a time in Unix milliseconds, as a player does once half the track or four minutes were heard.',
+    params: [{ name: 'track_id', schema: id_of('track') }, { name: 'at', schema: { type: 'integer', minimum: 0, description: 'When, in Unix milliseconds.' } }]
+  },
+  record_skip: {
+    description: 'Counts a skip of a track at a time in Unix milliseconds, as a player does when it is left part of the way through.',
+    params: [{ name: 'track_id', schema: id_of('track') }, { name: 'at', schema: { type: 'integer', minimum: 0, description: 'When, in Unix milliseconds.' } }]
+  }
+} satisfies Record<string, MethodSpec>
+
+// The calls on the music folders and files of the computer or server that has them: scanning, importing from
+// gmusicbrowser and playlist files, writing playlist files, finding covers, and clearing the library, backed up first.
+export interface FilesMethods {
+  list_folders: () => Root[]
+  add_folder: (path: string) => Root
+  remove_folder: (folder_id: string) => { removed: boolean }
+  scan_folders: () => Promise<ScanReport>
+  cancel_scan: () => { cancelled: boolean }
+  get_default_gmbrc_path: () => string
+  get_gmbrc_preview: (path: string) => GmbPreview
+  import_gmbrc: (path: string, statistics?: boolean, labels?: boolean, playlists?: boolean) => ImportReport
+  clear_library: () => Promise<{ cleared: boolean }>
+  import_playlist_file: (path: string) => Promise<{ playlist: PlaylistRow; matched: number; missing: string[] }>
+  save_playlist_file: (playlist_id: string, path: string) => { written: number; skipped: number }
+  cache_cover: (track_id: string) => Promise<{ name: string | null; source: string }>
+}
+
+export const files_api: ApiSpec<FilesMethods> = {
   list_folders: { description: 'Lists the music folders X-Music scans, each with its id, path, whether it is scanned, and when it was last scanned in Unix milliseconds.', params: [] },
   add_folder: {
-    description: 'Adds a folder on this computer to the music folders; the next scan reads it.',
+    description: 'Adds a folder on this computer or server to the music folders; the next scan reads it.',
     params: [{ name: 'path', schema: { type: 'string', minLength: 1, description: 'The folder\'s full path.' } }]
   },
   remove_folder: {
@@ -212,6 +268,39 @@ export const x_music_api: ApiSpec<XMusicApi & XMusicHistoryApi> = {
     params: [],
     destructive: true
   },
+  import_playlist_file: {
+    description: 'Makes a static playlist of the tracks a playlist file on this computer or server lists, M3U, PLS or XSPF, named as the file names itself or after the file. Gives the playlist, how many entries matched a track and the ones that did not.',
+    params: [{ name: 'path', schema: { type: 'string', minLength: 1, description: 'The playlist file\'s full path.' } }]
+  },
+  save_playlist_file: {
+    description: 'Writes a playlist to a file on this computer or server, its format chosen by the extension: .m3u or .m3u8, .pls or .xspf. Gives how many entries were written and how many tracks had no file to name.',
+    params: [{ name: 'playlist_id', schema: id_of('playlist') }, { name: 'path', schema: { type: 'string', minLength: 1, description: 'Where to write it.' } }]
+  },
+  cache_cover: {
+    description: 'Finds a track\'s cover, in its file or beside it, and keeps it with the library so every device shows it. Gives the cover\'s file name, which the page shows through file_src, or null when the track has none.',
+    params: [{ name: 'track_id', schema: id_of('track') }]
+  }
+}
+
+// The desktop's player: mpv in this computer's daemon, playing the files this computer has.
+export interface PlayerMethods {
+  get_player_status: () => PlayerStatus
+  play_track: (track_id: string, context?: string[], index?: number) => PlayerStatus
+  toggle_playback: () => PlayerStatus
+  play_next: () => PlayerStatus
+  play_previous: () => PlayerStatus
+  stop_playback: () => PlayerStatus
+  seek: (position_ms: number) => PlayerStatus
+  set_volume: (volume: number) => PlayerStatus
+  queue_tracks: (track_ids: string[], position?: 'end' | 'next') => PlayerStatus
+  remove_from_queue: (index: number) => PlayerStatus
+  move_in_queue: (index: number, to_index: number) => PlayerStatus
+  clear_queue: () => PlayerStatus
+  set_repeat: (mode: RepeatMode) => PlayerStatus
+  set_shuffle: (on: boolean) => PlayerStatus
+}
+
+export const player_api: ApiSpec<PlayerMethods> = {
   get_player_status: { description: 'Gives what is playing, where in it in milliseconds, the volume 0 to 100, repeat, shuffle and the queued track ids.', params: [] },
   play_track: {
     description: 'Plays a track now, optionally within a list of tracks to go on through.',
@@ -244,36 +333,26 @@ export const x_music_api: ApiSpec<XMusicApi & XMusicHistoryApi> = {
   },
   clear_queue: { description: 'Empties the queue.', params: [] },
   set_repeat: { description: 'Sets whether the list or the track repeats.', params: [{ name: 'mode', schema: { type: 'string', enum: ['off', 'all', 'one'] } }] },
-  set_shuffle: { description: 'Turns shuffle on or off.', params: [{ name: 'on', schema: { type: 'boolean' } }] },
-
-  list_versions: {
-    description: 'Lists a track\'s versions, newest first: each change made to it, by a scan, an import, a merge or an undo, with the track as it was then.',
-    params: [{ name: 'item_id', schema: id_of('track') }]
-  },
-  list_recent_versions: {
-    description: 'Lists the latest changes to every track, newest first.',
-    params: [{ name: 'limit', schema: { type: 'integer', minimum: 1, description: 'At most this many.' } }]
-  },
-  restore_version: {
-    description: 'Puts a track back as it was in one of its versions, bringing it back if it was deleted. The restore is itself a version, so it can be undone the same way.',
-    params: [{ name: 'version_id', schema: id_of('version') }],
-    destructive: true
-  },
-  list_recent_merges: {
-    description: 'Lists the latest merges, newest first, undone ones included: each with its batch id, when in Unix milliseconds, the surviving track and the tracks it took in. undo_merge with a batch id puts that merge back.',
-    params: [{ name: 'limit', schema: { type: 'integer', minimum: 1, description: 'At most this many.' } }]
-  },
-  get_history_keep_days: { description: 'Gives how many days versions are kept; each track keeps its newest whatever its age.', params: [] },
-  set_history_keep_days: {
-    description: 'Sets how many days versions are kept; older versions are deleted for good, each track keeping its newest.',
-    params: [{ name: 'days', schema: { type: 'integer', minimum: 1 } }],
-    destructive: true
-  }
+  set_shuffle: { description: 'Turns shuffle on or off.', params: [{ name: 'on', schema: { type: 'boolean' } }] }
 }
 
-// A call that only reads; any other call changes the library or the player.
-export function is_read_only(method: string): boolean {
-  return /^(list|get|search|lookup|export)_/.test(method)
+// Handing tracks to MusicBrainz Picard on this computer, from its own window only.
+export interface PicardMethods {
+  get_picard_setup: () => Promise<PicardSetup>
+  set_picard_settings: (changes: Partial<PicardSettings>) => Promise<PicardSetup>
+  tag_with_picard: (track_ids: string[]) => Promise<PicardHandoff>
+}
+
+export const picard_api: ApiSpec<PicardMethods> = {
+  get_picard_setup: { description: 'Gives how X-Music hands tracks to Picard, and the Picard it would run, or null when there is none.', params: [] },
+  set_picard_settings: {
+    description: 'Changes where Picard is and whether its files are read again once it closes.',
+    params: [{ name: 'changes', schema: { type: 'object', properties: { path: { type: 'string' }, rescan: { type: 'boolean' } }, additionalProperties: false } }]
+  },
+  tag_with_picard: {
+    description: 'Opens the tracks\' files in a Picard window of their own, and answers once it is open; their files are read again once it closes.',
+    params: [{ name: 'track_ids', schema: track_ids }]
+  }
 }
 
 // What an AI client reads first about X-Music.

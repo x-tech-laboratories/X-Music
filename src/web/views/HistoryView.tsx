@@ -2,20 +2,21 @@
 // dialog opened from the track, each version restorable and each merge undoable.
 
 import { useState, type ReactNode } from 'react'
-import { StateBadge, type Tone } from '@x-tech-laboratories/x-libs/web/react/badges'
-import { Segmented, Select } from '@x-tech-laboratories/x-libs/web/react/controls'
-import { confirm_dialog, Dialog, open_dialog } from '@x-tech-laboratories/x-libs/web/react/dialog'
-import { PageHeading, Toolbar } from '@x-tech-laboratories/x-libs/web/react/layout'
-import { Empty, Loaded, use_resource } from '@x-tech-laboratories/x-libs/web/react/states'
-import { DataTable, type TableColumn } from '@x-tech-laboratories/x-libs/web/react/table'
-import { toast } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import { describe_call_error } from '@x-tech-laboratories/x-libs/web/errors'
-import { format_clock } from '@x-tech-laboratories/x-libs/durations'
-import { plural, stamp } from '@x-tech-laboratories/x-libs/web/format'
-import type { MergeEntry, TrackSnapshot, TrackState, Version, VersionKind } from '@shared/ipc'
-import { BUILTIN_FIELDS, rating_to_stars } from '@shared/fields'
+import { StateBadge, type Tone } from '@x-tech-laboratories/x-app/web/react/badges'
+import { Segmented, Select } from '@x-tech-laboratories/x-app/web/react/controls'
+import { confirm_dialog, Dialog, open_dialog } from '@x-tech-laboratories/x-app/web/react/dialog'
+import { PageHeading, Toolbar } from '@x-tech-laboratories/x-app/web/react/layout'
+import { Empty, Loaded, use_resource } from '@x-tech-laboratories/x-app/web/react/states'
+import { DataTable, type TableColumn } from '@x-tech-laboratories/x-app/web/react/table'
+import { toast } from '@x-tech-laboratories/x-app/web/react/toasts'
+import { describe_call_error } from '@x-tech-laboratories/x-app/web/errors'
+import { format_clock } from '@x-tech-laboratories/x-app/durations'
+import { plural, stamp } from '@x-tech-laboratories/x-app/web/format'
+import type { MergeEntry, TrackSnapshot, TrackState, Version, VersionKind } from '../../shared/types.ts'
+import { BUILTIN_FIELDS, rating_to_stars } from '../../shared/fields.ts'
 import { library } from '../stores/library.ts'
 import { undo_merge } from '../widgets/MergeView.tsx'
+import { ipc } from '../lib/ipc.ts'
 
 type TrackVersion = Version<TrackSnapshot>
 
@@ -148,7 +149,12 @@ function TrackCell({ snapshot }: { snapshot: TrackSnapshot }) {
 // Restoring
 // ============================================================================
 
-const history = () => window.xMusicHistory
+const history = () => ({
+  list_versions: (item_id: string) => ipc('list_versions', item_id),
+  list_recent_versions: (limit: number) => ipc('list_recent_versions', limit),
+  restore_version: (version_id: string) => ipc('restore_version', version_id),
+  list_recent_merges: (limit: number) => ipc('list_recent_merges', limit)
+})
 
 // Brings a version back after a confirm, since the track's current state becomes a version of its own.
 function restore(version: TrackVersion, on_done: () => void): void {

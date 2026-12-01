@@ -3,10 +3,10 @@
 
 import { test } from 'vitest'
 
-import { and, leaf, not, or, select_ids, type FilterNode } from '@x-tech-laboratories/x-libs/filter'
-import { compile_filter, compile_group_by } from '@x-tech-laboratories/x-libs/filter_sql'
+import { and, leaf, not, or, select_ids, type FilterNode } from '@x-tech-laboratories/x-app/filter'
+import { compile_filter, compile_group_by } from '@x-tech-laboratories/x-app/filter_sql'
 
-import { group_sums, track_catalogue } from '@shared/query/catalogue'
+import { group_sums, track_catalogue } from '../src/shared/query/catalogue.ts'
 import { make_corpus, FIXED_NOW, record_of } from '../tests/corpus.ts'
 import { fresh_db, load_corpus } from '../tests/sqlite.ts'
 

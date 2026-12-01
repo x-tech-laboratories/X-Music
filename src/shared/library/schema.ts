@@ -15,7 +15,7 @@ import {
   text,
   uniqueIndex,
   type SQLiteTable
-} from '@x-tech-laboratories/x-libs/drizzle'
+} from '@x-tech-laboratories/x-app/drizzle'
 
 // A column another table's key points at, named so tracks and media, which point at each other, can be typed.
 type ReferencedColumn = SQLiteTable['_']['columns'][string]

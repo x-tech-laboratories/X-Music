@@ -2,9 +2,9 @@
 // initially to prove that it did not.
 
 import { describe, expect, it } from 'vitest'
-import { parse_gmbrc } from '@shared/import/gmbrc'
-import { import_gmbrc } from '@shared/import/gmb_import'
-import { create_upserter } from '@shared/library/identity'
+import { parse_gmbrc } from '../src/shared/import/gmbrc.ts'
+import { import_gmbrc } from '../src/shared/import/gmb_import.ts'
+import { create_upserter } from '../src/shared/library/identity.ts'
 import { fresh_db } from './sqlite.ts'
 
 const HEADER = [

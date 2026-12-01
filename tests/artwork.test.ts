@@ -7,12 +7,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { find_folder_image, image_size, lookup_artwork, resolve_artwork, forget_misses }
-  from '@main/library/artwork'
-import { new_id } from '@shared/library/database'
+  from '../src/services/artwork.ts'
+import { new_id } from '../src/shared/library/database.ts'
+import { folder_file_store } from '@x-tech-laboratories/x-app/node_file_store'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 
 let dir: string
 let cache: string
+// The library's synced files, in a folder of the test's own.
+const store = () => folder_file_store(cache)
 let db: TestDb
 
 // A PNG header with the given dimensions; enough for the size reader and for hashing.
@@ -93,15 +96,16 @@ describe('findFolderImage', () => {
 })
 
 describe('resolveArtwork', () => {
-  it('caches a folder image and records where it came from', async () => {
+  it('keeps a folder image with the synced files and records where it came from', async () => {
     await mkdir(join(dir, 'kob'), { recursive: true })
     await writeFile(join(dir, 'kob', 'cover.png'), png(500, 500, 7))
     const id = make_track(join(dir, 'kob', '01.flac'), 'Kind of Blue')
 
-    const art = await resolve_artwork(db, id, { cache_dir: cache })
+    const art = await resolve_artwork(db, id, store())
 
     expect(art.source).toBe('folder')
-    expect(art.path).toContain(cache)
+    expect(art.path).toBeNull()
+    expect(await store().has(art.hash!)).toBe(true)
     expect(art.origin).toBe(join(dir, 'kob', 'cover.png'))
     expect(art.width).toBe(500)
   })
@@ -112,7 +116,7 @@ describe('resolveArtwork', () => {
     const a = make_track(join(dir, 'shared', '01.flac'), 'Shared')
     const b = make_track(join(dir, 'shared', '02.flac'), 'Shared')
 
-    await resolve_artwork(db, a, { cache_dir: cache })
+    await resolve_artwork(db, a, store())
 
     // The second track finds the album's recorded answer without searching again.
     expect(lookup_artwork(db, b)?.source).toBe('folder')
@@ -123,7 +127,7 @@ describe('resolveArtwork', () => {
     await mkdir(join(dir, 'bare'), { recursive: true })
     const id = make_track(join(dir, 'bare', '01.flac'), 'Bare')
 
-    const art = await resolve_artwork(db, id, { cache_dir: cache })
+    const art = await resolve_artwork(db, id, store())
     expect(art.source).toBe('none')
     expect(art.path).toBeNull()
     expect(lookup_artwork(db, id)?.source).toBe('none')
@@ -134,36 +138,33 @@ describe('resolveArtwork', () => {
     await writeFile(join(dir, 'single', 'front.png'), png(200, 200, 9))
     const id = make_track(join(dir, 'single', 'loose.flac'))
 
-    await resolve_artwork(db, id, { cache_dir: cache })
+    await resolve_artwork(db, id, store())
     const row = db.prepare('SELECT album_id, track_id FROM artwork').get() as
       { album_id: number | null; track_id: number | null }
     expect(row.album_id).toBeNull()
     expect(row.track_id).toBe(id)
   })
 
-  it('stores identical images once, since the cache is content addressed', async () => {
+  it('keeps identical images once, since the synced files are named by their bytes', async () => {
     await mkdir(join(dir, 'x'), { recursive: true })
     await mkdir(join(dir, 'y'), { recursive: true })
     await writeFile(join(dir, 'x', 'cover.png'), png(100, 100, 5))
     await writeFile(join(dir, 'y', 'cover.png'), png(100, 100, 5))
 
-    const a = await resolve_artwork(db, make_track(join(dir, 'x', '1.flac'), 'X'),
-      { cache_dir: cache })
-    const b = await resolve_artwork(db, make_track(join(dir, 'y', '1.flac'), 'Y'),
-      { cache_dir: cache })
+    const a = await resolve_artwork(db, make_track(join(dir, 'x', '1.flac'), 'X'), store())
+    const b = await resolve_artwork(db, make_track(join(dir, 'y', '1.flac'), 'Y'), store())
 
     expect(a.hash).toBe(b.hash)
-    expect(a.path).toBe(b.path)
   })
 
   it('forgets misses so newly added covers are picked up', async () => {
     await mkdir(join(dir, 'later'), { recursive: true })
     const id = make_track(join(dir, 'later', '01.flac'), 'Later')
-    expect((await resolve_artwork(db, id, { cache_dir: cache })).source).toBe('none')
+    expect((await resolve_artwork(db, id, store())).source).toBe('none')
 
     await writeFile(join(dir, 'later', 'cover.png'), png(120, 120, 4))
     expect(forget_misses(db)).toBe(1)
 
-    expect((await resolve_artwork(db, id, { cache_dir: cache })).source).toBe('folder')
+    expect((await resolve_artwork(db, id, store())).source).toBe('folder')
   })
 })

@@ -3,9 +3,9 @@
 
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 
-import { album_match_key, regroup_albums } from '@shared/library/albums'
-import { new_id } from '@shared/library/database'
-import { create_upserter, type TrackCandidate } from '@shared/library/identity'
+import { album_match_key, regroup_albums } from '../src/shared/library/albums.ts'
+import { new_id } from '../src/shared/library/database.ts'
+import { create_upserter, type TrackCandidate } from '../src/shared/library/identity.ts'
 import { fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

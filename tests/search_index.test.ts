@@ -3,13 +3,13 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { leaf } from '@x-tech-laboratories/x-libs/filter'
-import { field } from '@shared/fields'
-import { create_upserter } from '@shared/library/identity'
-import { clear_library, group_tracks, open_library, query_tracks } from '@shared/library/store'
-import { set_extra, write_set } from '@shared/library/values'
+import { leaf } from '@x-tech-laboratories/x-app/filter'
+import { field } from '../src/shared/fields.ts'
+import { create_upserter } from '../src/shared/library/identity.ts'
+import { clear_library, group_tracks, query_tracks } from '../src/shared/library/store.ts'
+import { set_extra, write_set } from '../src/shared/library/values.ts'
 import { legacy_library } from './legacy.ts'
-import { fresh_db, type TestDb } from './sqlite.ts'
+import { fresh_db, type TestDb, open_library } from './sqlite.ts'
 
 let db: TestDb
 

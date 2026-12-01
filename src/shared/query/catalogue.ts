@@ -4,7 +4,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { define_catalogue, type FilterField } from '@x-tech-laboratories/x-libs/filter'
+import { define_catalogue, type FilterField } from '@x-tech-laboratories/x-app/filter'
 
 import { BUILTIN_FIELDS, type FieldDescriptor } from '../fields.ts'
 

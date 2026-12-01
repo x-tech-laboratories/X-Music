@@ -3,9 +3,9 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { upgrade_definition, upgrade_filter, upgrade_limit, upgrade_sort } from '@shared/filter_shapes'
-import { open_library, upgrade_playlist_definitions } from '@shared/library/store'
-import { fresh_db } from './sqlite.ts'
+import { upgrade_definition, upgrade_filter, upgrade_limit, upgrade_sort } from '../src/shared/filter_shapes.ts'
+import { upgrade_playlist_definitions } from '../src/shared/library/store.ts'
+import { fresh_db, open_library } from './sqlite.ts'
 
 // ============================================================================
 // Shapes

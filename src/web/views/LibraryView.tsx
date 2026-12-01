@@ -1,9 +1,9 @@
 // The library: three filter panes over the song list, or what to do while there is nothing to show yet.
 
-import { Split } from '@x-tech-laboratories/x-libs/web/react/split'
-import { PageHeading } from '@x-tech-laboratories/x-libs/web/react/layout'
-import { Empty, Failure, Skeleton } from '@x-tech-laboratories/x-libs/web/react/states'
-import { use_store } from '@x-tech-laboratories/x-libs/web/react/store'
+import { Split } from '@x-tech-laboratories/x-app/web/react/split'
+import { PageHeading } from '@x-tech-laboratories/x-app/web/react/layout'
+import { Empty, Failure, Skeleton } from '@x-tech-laboratories/x-app/web/react/states'
+import { use_store } from '@x-tech-laboratories/x-app/web/react/store'
 import { library, results } from '../stores/library.ts'
 import { FilterPane } from '../widgets/FilterPane.tsx'
 import { SongList } from '../widgets/SongList.tsx'

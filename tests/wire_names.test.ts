@@ -1,11 +1,11 @@
 // What the calls hand other programs is named in snake_case throughout, as the arguments are.
 
 import { describe, expect, it } from 'vitest'
-import { new_id } from '@shared/library/database'
-import { track_details } from '@shared/library/details'
-import { find_duplicates } from '@shared/library/duplicates'
-import { list_recent_merges, merge_preview, merge_tracks, unmerge } from '@shared/library/merge'
-import { add_root, library_stats, list_roots } from '@shared/library/store'
+import { new_id } from '../src/shared/library/database.ts'
+import { track_details } from '../src/shared/library/details.ts'
+import { find_duplicates } from '../src/shared/library/duplicates.ts'
+import { list_recent_merges, merge_preview, merge_tracks, unmerge } from '../src/shared/library/merge.ts'
+import { add_root, library_stats, list_roots } from '../src/shared/library/store.ts'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 
 // Every key in a value, nested ones included.
@@ -33,7 +33,7 @@ describe('names on the wire', () => {
     db.prepare('INSERT INTO play_history (id, track_id, at, kind) VALUES (?, ?, 5, 0)').run(new_id(), first)
     add_root(db, '/music')
 
-    expect_snake_case(library_stats(db, '/tmp/library.db'))
+    expect_snake_case(library_stats(db))
     expect_snake_case(list_roots(db))
     expect_snake_case(find_duplicates(db, { reasons: ['tags'] }))
     expect_snake_case(merge_preview(db, [first, second]))

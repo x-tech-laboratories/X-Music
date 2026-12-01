@@ -2,13 +2,13 @@
 // The History page: the latest track changes and merges in one list, what each version changed, restoring a version
 // from a track's history, bringing back a removed track and undoing a merge, each after a confirm.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { Dialogs } from '@x-tech-laboratories/x-libs/web/react/dialog'
-import { Toasts } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import { stamp } from '@x-tech-laboratories/x-libs/web/format'
-import type { MergeEntry, TrackSnapshot, Version } from '@shared/ipc'
+import { Dialogs } from '@x-tech-laboratories/x-app/web/react/dialog'
+import { Toasts } from '@x-tech-laboratories/x-app/web/react/toasts'
+import { stamp } from '@x-tech-laboratories/x-app/web/format'
+import type { MergeEntry, TrackSnapshot, Version } from '../src/shared/types.ts'
 import { changes_between, HistoryView } from '../src/web/views/HistoryView.tsx'
 import { record_calls, type Call } from './calls.ts'
 
@@ -66,7 +66,7 @@ function install_history(overrides: Record<string, (...args: never[]) => unknown
     restore_version: vi.fn(async () => undefined),
     ...Object.fromEntries(Object.entries(overrides).map(([name, answer]) => [name, vi.fn(async (...args: never[]) => answer(...args))]))
   }
-  Object.assign(window, { xMusicHistory: history })
+  calls = record_calls({ undo_merge: { batch_id: 'merge-a', restored: ['track-4'], survivor: 'track-3' }, ...history })
 }
 
 function show(): void {
@@ -79,7 +79,6 @@ const rows = async (): Promise<HTMLElement[]> => {
 }
 
 beforeEach(() => {
-  calls = record_calls({ undo_merge: { batch_id: 'merge-a', restored: ['track-4'], survivor: 'track-3' } })
   install_history()
 })
 

@@ -4,7 +4,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { FilterNode, SortKey } from '@x-tech-laboratories/x-libs/filter'
+import type { FilterNode, SortKey } from '@x-tech-laboratories/x-app/filter'
 
 // ── Filters ──────────────────────────────────────────────────────────────────
 

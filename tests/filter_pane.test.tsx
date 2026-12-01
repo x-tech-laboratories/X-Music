@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // A filter pane: a listbox of a field's values named by its field, worked by keyboard, narrowing the library by every other pane.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { GroupRow } from '@shared/ipc'
+import type { GroupRow } from '../src/shared/types.ts'
 import { browse } from '../src/web/stores/library.ts'
 import { FilterPane } from '../src/web/widgets/FilterPane.tsx'
 import { install_bridge } from './bridge.ts'

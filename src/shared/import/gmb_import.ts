@@ -4,12 +4,12 @@
 // try to merge two files that are the same recording. Deduplication is a separate, reviewable
 // operation, and silently merging someone's library on import would be the wrong default.
 
-import { and, drizzle_of, eq } from '@x-tech-laboratories/x-libs/drizzle'
-import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { and, drizzle_of, eq } from '@x-tech-laboratories/x-app/drizzle'
+import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
-import type { ImportReport } from '../ipc.ts'
+import type { ImportReport } from '../types.ts'
 import { regroup_albums } from '../library/albums.ts'
-import { new_id } from '../library/database.ts'
+import { new_id, play_id } from '../library/database.ts'
 import { play_history, playlist_tracks, playlists } from '../library/schema.ts'
 import { create_upserter, type TrackCandidate } from '../library/identity.ts'
 import type { GmbrcData } from './gmbrc.ts'
@@ -129,7 +129,7 @@ export function import_gmbrc(database: SqlDatabase, data: GmbrcData, opts: Impor
 
       if (with_stats) {
         for (const at of song.play_history) {
-          drizzle_of(database).insert(play_history).values({ id: new_id(), track_id: result.track_id, at: at * 1000, kind: 0 }).onConflictDoNothing().run()
+          drizzle_of(database).insert(play_history).values({ id: play_id(result.track_id, at * 1000, 0), track_id: result.track_id, at: at * 1000, kind: 0 }).onConflictDoNothing().run()
           report.play_history_rows++
         }
       }

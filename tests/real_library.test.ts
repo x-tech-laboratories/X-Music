@@ -4,8 +4,8 @@
 import { describe, expect, it } from 'vitest'
 import { has_live_library, open_live_copy } from './live.ts'
 
-import { find_duplicates } from '@shared/library/duplicates'
-import { merge_preview } from '@shared/library/merge'
+import { find_duplicates } from '../src/shared/library/duplicates.ts'
+import { merge_preview } from '../src/shared/library/merge.ts'
 
 describe.runIf(has_live_library())('against the real library on this machine', () => {
   it('finds duplicates and previews a merge without throwing', () => {

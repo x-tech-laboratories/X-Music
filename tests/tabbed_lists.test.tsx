@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // The lists beside the player: the queue names every queued track, removes one by button or Delete, and the playing track's facts.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { PlayerStatus, TrackDetails } from '@shared/ipc'
+import type { PlayerStatus, TrackDetails } from '../src/shared/types.ts'
 import { results } from '../src/web/stores/library.ts'
 import { player_status } from '../src/web/stores/player.ts'
 import { TabbedLists } from '../src/web/widgets/TabbedLists.tsx'

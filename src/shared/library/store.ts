@@ -3,18 +3,15 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { asc, count, drizzle_of, eq, isNotNull, sum } from '@x-tech-laboratories/x-libs/drizzle'
-import { migrate_drizzle } from '@x-tech-laboratories/x-libs/drizzle'
-import { compile_filter, compile_group_by } from '@x-tech-laboratories/x-libs/filter_sql'
-import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { asc, count, drizzle_of, eq, isNotNull, sum } from '@x-tech-laboratories/x-app/drizzle'
+import { compile_filter, compile_group_by } from '@x-tech-laboratories/x-app/filter_sql'
+import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import { upgrade_definition } from '../filter_shapes.ts'
-import type { GroupRow, LibraryStats, QueryRequest, Root, TrackRow } from '../ipc.ts'
+import type { GroupRow, LibraryStats, QueryRequest, Root, TrackRow } from '../types.ts'
 import { group_sums, track_catalogue } from '../query/catalogue.ts'
 import { all_rows, first_row, new_id, run } from './database.ts'
-import { install_history, track_history } from './history.ts'
-import { is_legacy, upgrade_legacy, type UpgradeReport } from './legacy.ts'
-import { migrations } from './migrations/index.ts'
+import { track_history } from './history.ts'
 import {
   albums, artwork, media, media_tags, merge_journal, play_history, playlist_tracks, playlists, roots, tag_writes,
   track_extras, track_values, tracks, values_
@@ -31,14 +28,7 @@ function schema_version(database: SqlDatabase): number {
   return first_row<{ version: number }>(database, 'SELECT version FROM schema_versions WHERE owner = ?', library_owner)?.version ?? 0
 }
 
-// Whether opening would change the schema of a library that already holds data, so it can be backed up first.
-export function needs_upgrade(database: SqlDatabase): boolean {
-  if (is_legacy(database)) return true
-  const version = schema_version(database)
-  return version > 0 && version < migrations.length
-}
-
-export type { UpgradeReport }
+export type { UpgradeReport } from './legacy.ts'
 
 // Rewrites each smart playlist's saved filter that an earlier version wrote into today's shape; a definition that is not JSON is left alone.
 export function upgrade_playlist_definitions(database: SqlDatabase): number {
@@ -59,23 +49,9 @@ export function upgrade_playlist_definitions(database: SqlDatabase): number {
   return upgraded
 }
 
-// Brings an open connection up to date and starts the track history; run once each time the library opens. Gives back what converting an older library did, when it was one.
-export function open_library(database: SqlDatabase): UpgradeReport | null {
-  // SQLite changes a schema with foreign keys off and checks them after; PRAGMAs stay raw, since Drizzle builds none.
-  database.exec('PRAGMA foreign_keys = OFF')
-  const report = is_legacy(database) ? upgrade_legacy(database) : null
-  migrate_drizzle(database, library_owner, migrations)
-  upgrade_playlist_definitions(database)
-  const broken = all_rows(database, 'PRAGMA foreign_key_check')
-  if (broken.length > 0) throw new Error(`the library has ${broken.length} broken references`)
-  database.exec('PRAGMA foreign_keys = ON')
-  install_history(database)
-  return report
-}
-
 // ── Reading ──────────────────────────────────────────────────────────────────
 
-export function library_stats(database: SqlDatabase, path: string): LibraryStats {
+export function library_stats(database: SqlDatabase): LibraryStats {
   const db = drizzle_of(database)
   return {
     tracks: db.select({ total: count() }).from(tracks).get()!.total,
@@ -83,8 +59,7 @@ export function library_stats(database: SqlDatabase, path: string): LibraryStats
     albums: db.select({ total: count() }).from(albums).get()!.total,
     missing: db.select({ total: count() }).from(media).where(eq(media.present, 0)).get()!.total,
     total_ms: Number(db.select({ total: sum(tracks.length_ms) }).from(tracks).get()!.total ?? 0),
-    schema_version: schema_version(database),
-    path
+    schema_version: schema_version(database)
   }
 }
 

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // A track's properties: its facts, its sources, its raw tags and its plays, each a section of the page, and its history.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { Dialogs } from '@x-tech-laboratories/x-libs/web/react/dialog'
-import type { DetailMedia, TrackDetails } from '@shared/ipc'
+import { Dialogs } from '@x-tech-laboratories/x-app/web/react/dialog'
+import type { DetailMedia, TrackDetails } from '../src/shared/types.ts'
 import { SongProperties } from '../src/web/widgets/SongProperties.tsx'
 import { record_calls } from './calls.ts'
 
@@ -18,7 +18,7 @@ const media: DetailMedia = {
 }
 
 const details: TrackDetails = {
-  id: 'track-7', title: 'Morning Tone', album: 'First Light', album_id: 'album-3',
+  id: 'track-7', title: 'Morning Tone', album: 'First Light', album_id: 'album-3', cover_hash: null,
   identity: { source: 'audio_hash', key: 'hash:abab', pinned: false, mb_recording_id: null, acoustid: null },
   fields: [
     { field: 'title', name: 'Title', value: 'Morning Tone', multi: false },
@@ -89,9 +89,8 @@ describe('song properties', () => {
   })
 
   it('opens the track\'s history from its History button', async () => {
-    record_calls({ 'get_track': details })
     const list_versions = vi.fn(async () => [])
-    Object.assign(window, { xMusicHistory: { list_versions } })
+    record_calls({ 'get_track': details, list_versions })
 
     render(<><SongProperties track_id="track-7" on_close={() => undefined} /><Dialogs /></>)
     await screen.findByRole('heading', { level: 3, name: 'All metadata' })

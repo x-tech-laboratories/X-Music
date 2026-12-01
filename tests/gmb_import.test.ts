@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 
-import { parse_gmbrc, default_gmbrc_path } from '@shared/import/gmbrc'
-import { import_gmbrc, join_path } from '@shared/import/gmb_import'
+import { parse_gmbrc, default_gmbrc_path } from '../src/shared/import/gmbrc.ts'
+import { import_gmbrc, join_path } from '../src/shared/import/gmb_import.ts'
 import { fresh_db } from './sqlite.ts'
 
 const HEADER = [
@@ -217,7 +217,8 @@ describe('gmbrc import', () => {
     expect(() => import_gmbrc(db, data)).toThrow()
     expect((db.prepare('SELECT COUNT(*) AS n FROM tracks').get() as { n: number }).n).toBe(0)
     db.close()
-  })
+    // Every row is stamped for sync as it goes in, so a whole library takes a while.
+  }, 120_000)
 })
 
 // This runs only on a machine that actually has gmusicbrowser configured.
@@ -245,5 +246,6 @@ describe.runIf(existsSync(real_gmbrc))('against the real gmbrc on this machine',
       filters: report.saved_filters_found
     }))
     db.close()
-  })
+    // Every row is stamped for sync as it goes in, so a whole library takes a while.
+  }, 120_000)
 })

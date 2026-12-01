@@ -2,8 +2,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { and, drizzle_of, inArray, isNotNull, isNull, ne, or } from '@x-tech-laboratories/x-libs/drizzle'
-import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { and, drizzle_of, inArray, isNotNull, isNull, ne, or } from '@x-tech-laboratories/x-app/drizzle'
+import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import { tracks } from './schema.ts'
 

@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { has_live_library, open_live_copy } from './live.ts'
 
-import { MpvEngine, find_mpv } from '@x-tech-laboratories/x-libs/mpv'
-import { Player } from '@main/play/player'
+import { MpvEngine, find_mpv } from '@x-tech-laboratories/x-app/mpv'
+import { create_player } from '../src/services/player.ts'
 
 const mpv = (await find_mpv(process.env.X_MUSIC_MPV)) ?? undefined
 
@@ -25,7 +25,7 @@ describe.runIf(has_live_library() && mpv)('playback against the real library', (
     console.log(`  exists on disk: ${existsSync(row.uri)}`)
 
     const engine = new MpvEngine({ binary: mpv })
-    const player = new Player(db, engine, { replay_gain: 'track' })
+    const player = create_player(() => db, engine, { replay_gain: 'track' })
 
     const states: string[] = []
     player.subscribe((e, p) => {

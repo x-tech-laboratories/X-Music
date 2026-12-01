@@ -2,8 +2,8 @@
 // from the schema without any typecheck noticing. This test is what catches that.
 
 import { describe, expect, it } from 'vitest'
-import { and, leaf } from '@x-tech-laboratories/x-libs/filter'
-import { group_tracks, query_tracks } from '@shared/library/store'
+import { and, leaf } from '@x-tech-laboratories/x-app/filter'
+import { group_tracks, query_tracks } from '../src/shared/library/store.ts'
 import { make_corpus } from './corpus.ts'
 import { fresh_db, load_corpus } from './sqlite.ts'
 

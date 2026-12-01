@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 // Tagging with Picard from the window: a warning first, the hand-off, and word when the Picard window closes.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { Dialogs } from '@x-tech-laboratories/x-libs/web/react/dialog'
-import { Toasts } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import type { ScanReport, TrackRow } from '@shared/ipc'
+import { Dialogs } from '@x-tech-laboratories/x-app/web/react/dialog'
+import { Toasts } from '@x-tech-laboratories/x-app/web/react/toasts'
+import type { ScanReport, TrackRow } from '../src/shared/types.ts'
 import { browse, library, results } from '../src/web/stores/library.ts'
 import { describe_picard_closed, listen_for_picard } from '../src/web/widgets/picard.tsx'
 import { SongList } from '../src/web/widgets/SongList.tsx'

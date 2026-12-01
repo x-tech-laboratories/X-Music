@@ -3,15 +3,15 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { field } from '@shared/fields'
-import { new_id } from '@shared/library/database'
+import { field } from '../src/shared/fields.ts'
+import { new_id } from '../src/shared/library/database.ts'
 import {
   default_history_keep_days, get_history_keep_days, record_history, set_history_keep_days, track_history, track_history_methods
-} from '@shared/library/history'
-import { create_upserter } from '@shared/library/identity'
-import { merge_tracks, unmerge } from '@shared/library/merge'
-import { count_play } from '@shared/library/plays'
-import { set_extra, write_set } from '@shared/library/values'
+} from '../src/shared/library/history.ts'
+import { create_upserter } from '../src/shared/library/identity.ts'
+import { merge_tracks, unmerge } from '../src/shared/library/merge.ts'
+import { count_play } from '../src/shared/library/plays.ts'
+import { set_extra, write_set } from '../src/shared/library/values.ts'
 import { fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

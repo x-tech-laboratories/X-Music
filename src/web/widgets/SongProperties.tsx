@@ -2,16 +2,16 @@
 // a track is a piece of music, and the files are sources hanging off it (DESIGN-SPEC §6.5).
 
 import { useState } from 'react'
-import type { DetailMedia, TrackDetails } from '@shared/ipc'
-import { Badge } from '@x-tech-laboratories/x-libs/web/react/badges'
-import { Facts, Section, Stack, type Fact } from '@x-tech-laboratories/x-libs/web/react/layout'
-import { Empty, Loaded, use_resource } from '@x-tech-laboratories/x-libs/web/react/states'
-import { format_clock } from '@x-tech-laboratories/x-libs/durations'
-import { plural, size, stamp } from '@x-tech-laboratories/x-libs/web/format'
-import { PageView } from '@x-tech-laboratories/x-libs/web/react/page_view'
-import { DataTable, type TableColumn } from '@x-tech-laboratories/x-libs/web/react/table'
-import { Rating } from '@x-tech-laboratories/x-libs/web/react/rating'
-import { rating_to_stars } from '@shared/fields'
+import type { DetailMedia, TrackDetails } from '../../shared/types.ts'
+import { Badge } from '@x-tech-laboratories/x-app/web/react/badges'
+import { Facts, Section, Stack, type Fact } from '@x-tech-laboratories/x-app/web/react/layout'
+import { Empty, Loaded, use_resource } from '@x-tech-laboratories/x-app/web/react/states'
+import { format_clock } from '@x-tech-laboratories/x-app/durations'
+import { plural, size, stamp } from '@x-tech-laboratories/x-app/web/format'
+import { PageView } from '@x-tech-laboratories/x-app/web/react/page_view'
+import { DataTable, type TableColumn } from '@x-tech-laboratories/x-app/web/react/table'
+import { Rating } from '@x-tech-laboratories/x-app/web/react/rating'
+import { rating_to_stars } from '../../shared/fields.ts'
 import { ipc, page_ipc } from '../lib/ipc.ts'
 import { open_track_history } from '../views/HistoryView.tsx'
 import { TrackCover } from './Cover.tsx'
@@ -150,7 +150,7 @@ function Source({ media }: { media: DetailMedia }) {
           <code className="path">{media.uri}</code>
         </>
       }
-      tools={<button onClick={() => void page_ipc('show_in_folder', media.uri)} disabled={!media.present}>Show in folder</button>}
+      tools={<button onClick={() => void page_ipc.show_in_folder(media.uri)} disabled={!media.present}>Show in folder</button>}
     >
       <Facts rows={[
         ['Format', (media.codec ?? media.kind).toUpperCase()],

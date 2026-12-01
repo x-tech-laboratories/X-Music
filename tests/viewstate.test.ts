@@ -3,7 +3,7 @@
 // recognise rather than trusting what was stored.
 
 import { describe, expect, it } from 'vitest'
-import { sanitize_pane_field, sanitize_pane_values, sanitize_sort_keys, seed_random_sort } from '@shared/viewstate'
+import { sanitize_pane_field, sanitize_pane_values, sanitize_sort_keys, seed_random_sort } from '../src/shared/viewstate.ts'
 
 describe('sanitizeSortKeys', () => {
   it('keeps valid keys and normalises direction', () => {

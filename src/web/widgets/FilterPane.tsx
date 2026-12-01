@@ -1,15 +1,15 @@
 // A filter pane: the values of one field, chosen by the user, picked to narrow the library, on X-Libs' FacetPane.
 
 import { useEffect } from 'react'
-import { Select } from '@x-tech-laboratories/x-libs/web/react/controls'
-import { FacetPane, type FacetValue } from '@x-tech-laboratories/x-libs/web/react/facet_pane'
-import { use_pref } from '@x-tech-laboratories/x-libs/web/react/prefs'
-import { Rating } from '@x-tech-laboratories/x-libs/web/react/rating'
-import { use_resource } from '@x-tech-laboratories/x-libs/web/react/states'
-import { use_store } from '@x-tech-laboratories/x-libs/web/react/store'
-import type { GroupRow } from '@shared/ipc'
-import { field, fields_with, rating_to_stars } from '@shared/fields'
-import { sanitize_pane_field } from '@shared/viewstate'
+import { Select } from '@x-tech-laboratories/x-app/web/react/controls'
+import { FacetPane, type FacetValue } from '@x-tech-laboratories/x-app/web/react/facet_pane'
+import { use_pref } from '@x-tech-laboratories/x-app/web/react/prefs'
+import { Rating } from '@x-tech-laboratories/x-app/web/react/rating'
+import { use_resource } from '@x-tech-laboratories/x-app/web/react/states'
+import { use_store } from '@x-tech-laboratories/x-app/web/react/store'
+import type { GroupRow } from '../../shared/types.ts'
+import { field, fields_with, rating_to_stars } from '../../shared/fields.ts'
+import { sanitize_pane_field } from '../../shared/viewstate.ts'
 import { browse, library, results } from '../stores/library.ts'
 
 const FALLBACK_ROW_HEIGHT = 28

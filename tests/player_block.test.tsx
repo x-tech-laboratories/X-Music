@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 // The player: its transport as labelled icon buttons, shuffle and repeat as pressed toggles, the seek bar, and a failure the listener can read and retry.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { Toasts } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import { describe_keys } from '@x-tech-laboratories/x-libs/web/react/shortcuts'
-import type { PlayerStatus } from '@shared/ipc'
+import { Toasts } from '@x-tech-laboratories/x-app/web/react/toasts'
+import { describe_keys } from '@x-tech-laboratories/x-app/web/react/shortcuts'
+import type { PlayerStatus } from '../src/shared/types.ts'
 import { player, player_position, player_status } from '../src/web/stores/player.ts'
 import { PlayerBlock } from '../src/web/widgets/PlayerBlock.tsx'
 import { record_calls } from './calls.ts'

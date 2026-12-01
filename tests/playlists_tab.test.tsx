@@ -2,13 +2,13 @@
 // The Playlists tab and the playlist actions of the song list: opening a playlist as a chip, making, renaming, filling and
 // deleting playlists, and saving the view as a smart playlist.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { Dialogs } from '@x-tech-laboratories/x-libs/web/react/dialog'
-import { ContextMenus } from '@x-tech-laboratories/x-libs/web/react/menus'
-import { Toasts } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import type { PlaylistRow, TrackRow } from '@shared/ipc'
+import { Dialogs } from '@x-tech-laboratories/x-app/web/react/dialog'
+import { ContextMenus } from '@x-tech-laboratories/x-app/web/react/menus'
+import { Toasts } from '@x-tech-laboratories/x-app/web/react/toasts'
+import type { PlaylistRow, TrackRow } from '../src/shared/types.ts'
 import { browse, chips_of, library, playlists, results } from '../src/web/stores/library.ts'
 import { PlaylistsTab } from '../src/web/widgets/Playlists.tsx'
 import { SongList } from '../src/web/widgets/SongList.tsx'
@@ -132,7 +132,7 @@ describe('the playlists tab', () => {
   it('imports a playlist file, opens it, and warns about entries the library does not hold', async () => {
     calls = install_bridge({
       list_playlists: [mix, loved],
-      pick_playlist_file: '/music/lists/road.m3u',
+      pick_file: '/music/lists/road.m3u',
       import_playlist_file: () => ({ playlist: { id: 'road', name: 'Road trip', kind: 'static', tracks: 2, filter: null }, matched: 2, missing: ['/gone.mp3'] })
     })
     render(<><PlaylistsTab /><Toasts /></>)
@@ -145,7 +145,7 @@ describe('the playlists tab', () => {
   })
 
   it('imports nothing when no file is picked', async () => {
-    calls = install_bridge({ list_playlists: [mix], pick_playlist_file: null })
+    calls = install_bridge({ list_playlists: [mix], pick_file: null })
     render(<PlaylistsTab />)
 
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Import…' })) })
@@ -154,19 +154,19 @@ describe('the playlists tab', () => {
   })
 
   it('exports a playlist from its menu to the file picked', async () => {
-    calls = install_bridge({ list_playlists: [mix], pick_playlist_save_path: '/music/Late night.m3u8', save_playlist_file: () => ({ written: 2, skipped: 0 }) })
+    calls = install_bridge({ list_playlists: [mix], pick_save_path: '/music/Late night.m3u8', save_playlist_file: () => ({ written: 2, skipped: 0 }) })
     render(<><PlaylistsTab /><ContextMenus /><Toasts /></>)
 
     fireEvent.contextMenu(screen.getByText('Late night'))
     await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: 'Export…' })) })
 
-    expect(made('pick_playlist_save_path')).toEqual([['Late night']])
+    expect(made('pick_save_path').map(([name]) => name)).toEqual(['Late night.m3u8'])
     expect(made('save_playlist_file')).toEqual([['mix', '/music/Late night.m3u8']])
     expect(await screen.findByText('2 tracks written to /music/Late night.m3u8.')).toBeTruthy()
   })
 
   it('says so when a playlist cannot be exported', async () => {
-    calls = install_bridge({ list_playlists: [mix], pick_playlist_save_path: '/x.m3u', save_playlist_file: () => { throw new Error("Error invoking remote method 'save_playlist_file': Error: EACCES") } })
+    calls = install_bridge({ list_playlists: [mix], pick_save_path: '/x.m3u', save_playlist_file: () => { throw new Error("Error invoking remote method 'save_playlist_file': Error: EACCES") } })
     render(<><PlaylistsTab /><ContextMenus /><Toasts /></>)
 
     fireEvent.contextMenu(screen.getByText('Late night'))

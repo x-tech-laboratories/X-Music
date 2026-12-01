@@ -1,0 +1,5 @@
+{
+  "extends": ["./tsconfig.base.json", "@x-tech-laboratories/x-app/config/tsconfig/tests.json"],
+  "include": ["../tests", "../bench", "../src", "../scripts"],
+  "compilerOptions": { "types": ["node", "vite/client", "vitest/globals", "@testing-library/jest-dom/vitest"], "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.tests.tsbuildinfo" }
+}

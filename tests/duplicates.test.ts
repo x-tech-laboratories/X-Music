@@ -2,9 +2,9 @@
 // two genuinely different recordings in the same proposal.
 
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
-import { find_duplicates } from '@shared/library/duplicates'
-import { field } from '@shared/fields'
-import { new_id } from '@shared/library/database'
+import { find_duplicates } from '../src/shared/library/duplicates.ts'
+import { field } from '../src/shared/fields.ts'
+import { new_id } from '../src/shared/library/database.ts'
 import { fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

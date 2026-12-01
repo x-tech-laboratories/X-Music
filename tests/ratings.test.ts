@@ -2,9 +2,9 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { record_history, track_history_methods } from '@shared/library/history'
-import { create_upserter } from '@shared/library/identity'
-import { set_rating } from '@shared/library/ratings'
+import { record_history, track_history_methods } from '../src/shared/library/history.ts'
+import { create_upserter } from '../src/shared/library/identity.ts'
+import { set_rating } from '../src/shared/library/ratings.ts'
 import { fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

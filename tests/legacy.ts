@@ -1,9 +1,9 @@
 // A library as X-Music kept it before ids every device can make: the old schema at a given step, with a row of every
 // kind a real library holds, including a merge that can still be undone.
 
-import { migrate } from '@x-tech-laboratories/x-libs/sql'
+import { migrate } from '@x-tech-laboratories/x-app/sql'
 
-import { legacy_steps } from '@shared/library/legacy_steps'
+import { legacy_steps } from '../src/shared/library/legacy_steps.ts'
 import { bare_db, type TestDb } from './sqlite.ts'
 
 export const HASH = new Uint8Array([0xde, 0xad, 0xbe, 0xef, 0x01, 0x02])

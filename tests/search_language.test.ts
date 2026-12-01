@@ -3,11 +3,11 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { field } from '@shared/fields'
-import { create_upserter } from '@shared/library/identity'
-import { query_tracks } from '@shared/library/store'
-import { write_set } from '@shared/library/values'
-import { full_text, parse_length, parse_rating, parse_search, search_fields, set_fields_named } from '@shared/query/search'
+import { field } from '../src/shared/fields.ts'
+import { create_upserter } from '../src/shared/library/identity.ts'
+import { query_tracks } from '../src/shared/library/store.ts'
+import { write_set } from '../src/shared/library/values.ts'
+import { full_text, parse_length, parse_rating, parse_search, search_fields, set_fields_named } from '../src/shared/query/search.ts'
 import { fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

@@ -1,18 +1,18 @@
 // The music folders the library is read from, a scan of them, and what the scan did to each file.
 
 import { useEffect, useState } from 'react'
-import type { Tone } from '@x-tech-laboratories/x-libs/web/react/badges'
-import { Section, Tile, Tiles } from '@x-tech-laboratories/x-libs/web/react/layout'
-import { OutcomeLog } from '@x-tech-laboratories/x-libs/web/react/outcome_log'
-import { ProgressBar } from '@x-tech-laboratories/x-libs/web/react/progress'
-import { Empty, Loaded, use_resource } from '@x-tech-laboratories/x-libs/web/react/states'
-import { DataTable, type TableColumn } from '@x-tech-laboratories/x-libs/web/react/table'
-import { Age } from '@x-tech-laboratories/x-libs/web/react/time'
-import { format_duration } from '@x-tech-laboratories/x-libs/durations'
-import { describe_call_error } from '@x-tech-laboratories/x-libs/web/errors'
-import { format_count, plural } from '@x-tech-laboratories/x-libs/web/format'
-import type { FileOutcome, FileResult, Root, ScanProgress, ScanReport } from '@shared/ipc'
-import { ipc, page_ipc } from '../lib/ipc.ts'
+import type { Tone } from '@x-tech-laboratories/x-app/web/react/badges'
+import { Section, Tile, Tiles } from '@x-tech-laboratories/x-app/web/react/layout'
+import { OutcomeLog } from '@x-tech-laboratories/x-app/web/react/outcome_log'
+import { ProgressBar } from '@x-tech-laboratories/x-app/web/react/progress'
+import { Empty, Loaded, use_resource } from '@x-tech-laboratories/x-app/web/react/states'
+import { DataTable, type TableColumn } from '@x-tech-laboratories/x-app/web/react/table'
+import { Age } from '@x-tech-laboratories/x-app/web/react/time'
+import { format_duration } from '@x-tech-laboratories/x-app/durations'
+import { describe_call_error } from '@x-tech-laboratories/x-app/web/errors'
+import { format_count, plural } from '@x-tech-laboratories/x-app/web/format'
+import type { FileOutcome, FileResult, Root, ScanProgress, ScanReport } from '../../shared/types.ts'
+import { ipc, page_ipc, on_music_event } from '../lib/ipc.ts'
 import { library } from '../stores/library.ts'
 import { view_href } from '../views/routes.ts'
 
@@ -107,9 +107,9 @@ export function ScanPanel() {
   const [filter, set_filter] = useState<FileOutcome | null>(null)
 
   useEffect(() => {
-    const off_progress = window.xMusicEvents.on('scan_progress', set_progress)
-    const off_files = window.xMusicEvents.on('scan_files', (batch) => set_results((shown) => [...shown, ...batch]))
-    const off_done = window.xMusicEvents.on('scan_done', (done) => {
+    const off_progress = on_music_event('scan_progress', set_progress)
+    const off_files = on_music_event('scan_files', (batch) => set_results((shown) => [...shown, ...batch]))
+    const off_done = on_music_event('scan_done', (done) => {
       set_report(done)
       set_progress(null)
       set_scanning(false)
@@ -122,7 +122,7 @@ export function ScanPanel() {
   async function add(): Promise<void> {
     try {
       set_error(null)
-      const path = await page_ipc('pick_folder')
+      const path = await page_ipc.pick_folder()
       if (path === null) return
       await ipc('add_folder', path)
       await roots.reload(true)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { format_record, template_fields } from '@shared/format'
+import { format_record, template_fields } from '../src/shared/format.ts'
 
 const row = {
   title: 'So What',

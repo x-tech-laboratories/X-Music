@@ -1,0 +1,4 @@
+{
+  "database": "dev-data/library.db",
+  "backups_folder": "dev-data/backups"
+}

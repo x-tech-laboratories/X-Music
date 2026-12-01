@@ -1,18 +1,29 @@
 // The api_spec other programs read: one description per call, reads marked as reads, and arguments taken by name.
 
 import { describe, expect, it } from 'vitest'
-import { input_schema, positional_args } from '@x-tech-laboratories/x-libs/api_spec'
-import { is_read_only, mcp_instructions, x_music_api } from '@shared/api'
-import type { FilterNode } from '@x-tech-laboratories/x-libs/filter'
-import { api_method_names, history_channels, page_method_names, x_music_bridge, type TrackRow } from '@shared/ipc'
-import { query_tracks } from '@shared/library/store'
+import { input_schema, positional_args, type MethodSpec } from '@x-tech-laboratories/x-app/api_spec'
+import { is_read_only } from '@x-tech-laboratories/x-app/app/define'
+
+import { app } from '../src/app.ts'
+import { files_api, library_api, picard_api, player_api } from '../src/shared/api.ts'
+import { library_feature } from '../src/shared/library/feature.ts'
+import type { TrackRow } from '../src/shared/types.ts'
 import { add_track, fresh_db } from './sqlite.ts'
 
+// Every call X-Music describes: the library's, the music folders', the player's and Picard's.
+const x_music_api = { ...library_api, ...files_api, ...player_api, ...picard_api }
+const mcp_instructions = app.instructions
+
 describe('api spec', () => {
-  it('describes every call other programs may make, and none only the window makes', () => {
-    expect(Object.keys(x_music_api).sort()).toEqual([...api_method_names, ...history_channels].sort())
-    for (const name of page_method_names) expect(x_music_api).not.toHaveProperty(name)
+  it('describes every call of the library, and every host table call, in a sentence', () => {
+    expect(Object.keys(library_api).sort()).toEqual(Object.keys(library_feature.methods).sort())
     for (const spec of Object.values(x_music_api)) expect(spec.description).toMatch(/^[A-Z].*\.$/)
+  })
+
+  it('keeps Picard to this computer\'s own window, and lets the local MCP server reach the player', () => {
+    expect(app.host_tables.picard!.network).toBe('none')
+    expect(app.tables_on('desktop', true)).toEqual(['library_files', 'player'])
+    expect(app.tables_on('server', true)).toEqual(['library_files'])
   })
 
   it('marks only the calls that read as read-only, never a merge, a clear or a restore', () => {
@@ -24,8 +35,8 @@ describe('api spec', () => {
   })
 
   it('marks the calls that delete or overwrite data as destructive, and only those', () => {
-    const destructive = Object.entries(x_music_api).filter(([, spec]) => spec.destructive).map(([name]) => name).sort()
-    expect(destructive).toEqual(['clear_library', 'delete_playlist', 'import_gmbrc', 'merge_tracks', 'remove_from_playlist', 'restore_version', 'set_history_keep_days', 'undo_merge'])
+    const destructive = Object.entries(x_music_api as Record<string, MethodSpec>).filter(([, spec]) => spec.destructive).map(([name]) => name).sort()
+    expect(destructive).toEqual(['clear_library', 'delete_playlist', 'import_gmbrc', 'merge_tracks', 'remove_from_playlist', 'restore_version', 'undo_merge'])
   })
 
   it('takes a seed on a sort key, so a client can ask for the same shuffle again', () => {
@@ -60,10 +71,10 @@ describe('dates on the api', () => {
     const now = Date.now()
     const old_track = add_track(db, { title: 'Old', added: now - 30 * day })
     const new_track = add_track(db, { title: 'New', added: now - day })
-    const api = { list_tracks: (filter: FilterNode) => query_tracks(db, { filter }) }
+    const calls = app.bind_methods(() => db, () => undefined) as unknown as Record<string, (...args: unknown[]) => unknown>
 
-    const added_after = (cutoff: number) => x_music_bridge.dispatch(api as never, 'list_tracks',
-      positional_args(x_music_api.list_tracks, { filter: { field: 'added', op: 'after', value: cutoff } })) as Promise<TrackRow[]>
+    // As MCP makes the call: its arguments by name, put in the call's order.
+    const added_after = async (cutoff: number) => calls.list_tracks!(...positional_args(x_music_api.list_tracks, { filter: { field: 'added', op: 'after', value: cutoff } })) as TrackRow[]
 
     expect((await added_after(now - 7 * day)).map((track) => track.id)).toEqual([new_track])
     expect((await added_after(now - 60 * day)).map((track) => track.id).sort()).toEqual([old_track, new_track].sort())

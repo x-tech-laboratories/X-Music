@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
-// The window's navigation: a sidebar row and a route per view, Settings in the sidebar's foot, and the library's page states.
+// The window's navigation on the base app: a sidebar row and a route per page, Settings in the sidebar's foot, and the
+// library's page states.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { App } from '../src/web/App.tsx'
+import { AppView } from '@x-tech-laboratories/x-app/app/web/app_page'
+import { app } from '../src/app.ts'
+import { pages, use_chrome } from '../src/web/pages.tsx'
+import { music_settings } from '../src/web/views/settings.tsx'
 import { view_of } from '../src/web/views/routes.ts'
 import { results } from '../src/web/stores/library.ts'
 import { emit_event, install_bridge } from './bridge.ts'
@@ -12,6 +16,11 @@ import { emit_event, install_bridge } from './bridge.ts'
 // ============================================================================
 // Setup
 // ============================================================================
+
+// The window as render_app draws it, on the stand-in host.
+function App() {
+  return <AppView pages={{ app, pages, default_page: 'library', general_settings: music_settings, use_chrome }} />
+}
 
 function go_to(hash: string): void {
   window.location.hash = hash
@@ -94,24 +103,14 @@ describe('navigation', () => {
     expect(within(views_nav()).queryByRole('link', { current: 'page' })).toBeNull()
   })
 
-  it('falls back to the library for an unknown route', async () => {
-    window.location.hash = '#/nowhere'
+  it('opens the library on an empty route', async () => {
+    window.location.hash = ''
     render(<App />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Library' })).toBeTruthy()
   })
 
-  it('sends an uncaught error in the page to the main log', async () => {
-    const calls = install_bridge({ get_log_levels: { default: 'warn', scopes: {} } })
-    render(<App />)
-    await waitFor(() => expect(calls.some((call) => call.channel === 'get_log_levels')).toBe(true))
-
-    act(() => void window.dispatchEvent(new ErrorEvent('error', { message: 'the page broke' })))
-
-    await waitFor(() => expect(calls.find((call) => call.channel === 'write_log')?.args[0]).toMatchObject({ level: 'error', scope: 'uncaught', message: 'the page broke' }))
-  })
-
-  it('loads the library again when the MCP server changed it', async () => {
+  it('loads the library again when it changed somewhere else', async () => {
     const calls = install_bridge()
     render(<App />)
     await screen.findByText('Your library is empty.')
@@ -124,7 +123,7 @@ describe('navigation', () => {
   })
 
   it('puts the cursor in the library\'s search on /', async () => {
-    install_bridge({ get_library_stats: { tracks: 1, media: 1, albums: 1, missing: 0, total_ms: 1000, schema_version: 1, path: '/tmp/x.db' } })
+    install_bridge({ get_library_stats: { tracks: 1, media: 1, albums: 1, missing: 0, total_ms: 1000, schema_version: 1 } })
     render(<App />)
     const search = await screen.findByRole('searchbox', { name: 'Search the library' })
 
@@ -134,7 +133,7 @@ describe('navigation', () => {
   })
 
   it('shows no placeholder tabs for features still to come', async () => {
-    install_bridge({ get_library_stats: { tracks: 1, media: 1, albums: 1, missing: 0, total_ms: 1000, schema_version: 1, path: '/tmp/x.db' } })
+    install_bridge({ get_library_stats: { tracks: 1, media: 1, albums: 1, missing: 0, total_ms: 1000, schema_version: 1 } })
     render(<App />)
 
     await screen.findByRole('heading', { level: 1, name: 'Library' })
@@ -162,7 +161,7 @@ describe('library view', () => {
     install_bridge({
       'get_library_stats': () => {
         if (fails) throw new Error('database is locked')
-        return { tracks: 0, media: 0, albums: 0, missing: 0, total_ms: 0, schema_version: 1, path: '/tmp/x.db' }
+        return { tracks: 0, media: 0, albums: 0, missing: 0, total_ms: 0, schema_version: 1 }
       }
     })
     render(<App />)

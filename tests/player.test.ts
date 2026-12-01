@@ -2,17 +2,19 @@
 // against a fake engine, so none of this depends on an audio backend being present.
 
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
-import { NullEngine } from '@x-tech-laboratories/x-libs/mpv'
-import { Player, counts_as_play, shuffle_order } from '@main/play/player'
+import { NullEngine } from '@x-tech-laboratories/x-app/mpv'
+import { counts_as_play, shuffle_order, type PlayQueue } from '@x-tech-laboratories/x-app/play_queue'
+import { create_player } from '../src/services/player.ts'
+import type { PlayerTrack } from '../src/shared/types.ts'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { new_id } from '@shared/library/database'
+import { new_id } from '../src/shared/library/database.ts'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb
 let engine: NullEngine
-let player: Player
+let player: PlayQueue<PlayerTrack>
 
 // Files must really exist now that the player checks, so the default one is created.
 let scratch: string
@@ -41,7 +43,7 @@ beforeEach(() => {
   scratch = mkdtempSync(join(tmpdir(), 'x-music-tracks-'))
   db = fresh_db()
   engine = new NullEngine()
-  player = new Player(db, engine)
+  player = create_player(() => db, engine)
 })
 
 afterEach(async () => {
@@ -49,6 +51,9 @@ afterEach(async () => {
   db.close()
   rmSync(scratch, { recursive: true, force: true })
 })
+
+// A counted play is kept a moment after the tick that counts it, so a test waits a turn before reading it.
+const settle = (): Promise<unknown> => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('play thresholds', () => {
   it('counts a play at half the track', () => {
@@ -141,12 +146,12 @@ describe('playing a track', () => {
     const id = make_track({ track_gain: -6 })
 
     const off = new NullEngine()
-    const p1 = new Player(db, off)
+    const p1 = create_player(() => db, off)
     await p1.play_track(id)
     expect(p1.status().media?.gain_db).toBeNull()
 
     const on = new NullEngine()
-    const p2 = new Player(db, on, { replay_gain: 'track', preamp_db: 2 })
+    const p2 = create_player(() => db, on, { replay_gain: 'track', preamp_db: 2 })
     await p2.play_track(id)
     expect(p2.status().media?.gain_db).toBe(-4)
 
@@ -160,12 +165,15 @@ describe('statistics', () => {
     await player.play_track(id)
 
     engine.tick(50_000)
+    await settle()
     expect(stat(id).play_count).toBe(0)
 
     engine.tick(120_000)
+    await settle()
     expect(stat(id).play_count).toBe(1)
 
     engine.tick(180_000)
+    await settle()
     expect(stat(id).play_count).toBe(1)
   })
 
@@ -203,10 +211,12 @@ describe('statistics', () => {
     const id = make_track({ length_ms: 200_000 })
     await player.play_track(id)
     engine.tick(150_000)
+    await settle()
     expect(stat(id).play_count).toBe(1)
 
     await player.seek(0)
     engine.tick(150_000)
+    await settle()
     expect(stat(id).play_count).toBe(1)
   })
 })
@@ -309,7 +319,7 @@ describe('queue and context', () => {
     })()
     const id = make_track({ track_gain: -6 })
     db.prepare('UPDATE media SET start_ms = 1000, end_ms = 5000 WHERE track_id = ?').run(id)
-    const gained = new Player(db, recording, { replay_gain: 'track', preamp_db: 2 })
+    const gained = create_player(() => db, recording, { replay_gain: 'track', preamp_db: 2 })
 
     await gained.play_track(id)
     expect(options).toEqual([{ start_in_milliseconds: 1000, end_in_milliseconds: 5000, gain_in_decibels: -4 }])
@@ -443,10 +453,10 @@ describe('reloading the playing track', () => {
     player.subscribe((event) => { if (event === 'status') seen.push(player.status().track?.rating) })
 
     db.prepare('UPDATE tracks SET rating = 80 WHERE id IN (?, ?)').run(id, other)
-    player.reload_track([other])
+    await player.reload_track([other])
     expect(player.status().track?.rating).toBeNull()
 
-    player.reload_track([other, id])
+    await player.reload_track([other, id])
     expect(player.status().track?.rating).toBe(80)
     expect(seen).toEqual([80])
   })

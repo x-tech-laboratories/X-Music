@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // The Import page: a gmusicbrowser configuration previewed, its options as switches, the import run, and no way to clear the library from here.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { GmbPreview, ImportReport } from '@shared/ipc'
+import type { GmbPreview, ImportReport } from '../src/shared/types.ts'
 import { ImportView } from '../src/web/views/ImportView.tsx'
 import { install_bridge, type Call } from './bridge.ts'
 
