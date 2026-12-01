@@ -38,7 +38,7 @@
     "@fastify/static": "^11.0.0",
     "@modelcontextprotocol/server": "^2.4.0",
     "@x-tech-laboratories/halon": "^0.35.1",
-    "@x-tech-laboratories/x-app": "^0.129.0",
+    "@x-tech-laboratories/x-app": "^0.136.0",
     "fastify": "^5.12.8",
     "music-metadata": "^12.8.0",
     "react": "^19.3.1",
