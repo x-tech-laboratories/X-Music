@@ -18,7 +18,7 @@ const media: DetailMedia = {
 }
 
 const details: TrackDetails = {
-  id: 'track-7', title: 'Morning Tone', album: 'First Light', album_id: 'album-3',
+  id: 'track-7', title: 'Morning Tone', album: 'First Light', album_id: 'album-3', cover_hash: null,
   identity: { source: 'audio_hash', key: 'hash:abab', pinned: false, mb_recording_id: null, acoustid: null },
   fields: [
     { field: 'title', name: 'Title', value: 'Morning Tone', multi: false },
@@ -89,9 +89,8 @@ describe('song properties', () => {
   })
 
   it('opens the track\'s history from its History button', async () => {
-    record_calls({ 'get_track': details })
     const list_versions = vi.fn(async () => [])
-    Object.assign(window, { xMusicHistory: { list_versions } })
+    record_calls({ 'get_track': details, list_versions })
 
     render(<><SongProperties track_id="track-7" on_close={() => undefined} /><Dialogs /></>)
     await screen.findByRole('heading', { level: 3, name: 'All metadata' })

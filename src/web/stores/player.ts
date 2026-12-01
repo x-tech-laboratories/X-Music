@@ -93,6 +93,7 @@ export function page_player(queue: PlayQueue<PlayerTrack>): PlayerMethods {
 type Driver = { [Name in keyof PlayerMethods]: (...args: Parameters<PlayerMethods[Name]>) => Promise<PlayerStatus> }
 
 let driver: Driver | null = null
+let initialised = false
 let own_queue: PlayQueue<PlayerTrack> | null = null
 
 // The desktop's player where this page reaches one, and the page's own otherwise, made once.
@@ -117,9 +118,12 @@ function start_driver(): { driver: Driver; stop: () => void } {
 
 // Every call answers with the new status; a failed call says so in a toast rather than going unseen.
 async function act<Name extends keyof Driver>(name: Name, ...args: Parameters<Driver[Name]>): Promise<void> {
-  if (!driver) return
+  // A call before init, such as from a view drawn on its own, goes to the player it reaches now.
+  driver ??= (player_table() as unknown as Driver | null) ?? start_driver().driver
+  const current = driver
+  if (!initialised) driver = null
   try {
-    apply(await (driver[name] as (...given: unknown[]) => Promise<PlayerStatus>)(...args))
+    apply(await (current[name] as (...given: unknown[]) => Promise<PlayerStatus>)(...args))
   } catch (error) {
     toast(`Playback failed: ${describe_call_error(error)}`, { tone: 'bad' })
   }
@@ -128,6 +132,7 @@ async function act<Name extends keyof Driver>(name: Name, ...args: Parameters<Dr
 function init(): () => void {
   const started = start_driver()
   driver = started.driver
+  initialised = true
   void refresh()
   // Between ticks, the clock moves on here rather than asking the player every frame.
   const timer = setInterval(() => {
@@ -140,6 +145,7 @@ function init(): () => void {
     started.stop()
     clearInterval(timer)
     driver = null
+    initialised = false
   }
 }
 

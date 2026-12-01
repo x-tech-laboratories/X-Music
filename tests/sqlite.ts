@@ -5,6 +5,8 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { app } from '../src/app.ts'
 import { field } from '../src/shared/fields.ts'
+import { upgrade_report_of } from '../src/shared/library/feature.ts'
+import type { UpgradeReport } from '../src/shared/library/legacy.ts'
 import { new_id } from '../src/shared/library/database.ts'
 import { regexp_matches } from '@x-tech-laboratories/x-app/filter_sql'
 import type { SqlValue } from '@x-tech-laboratories/x-app/sql'
@@ -18,6 +20,15 @@ export function bare_db(path = ':memory:'): TestDb {
   db.function('REGEXP', { deterministic: true }, regexp_matches)
   return db
 }
+
+// Opens a library as every host does, and gives back what converting an older one did, if it was one.
+export function open_library(db: TestDb): UpgradeReport | null {
+  app.open_store(db)
+  return upgrade_report_of(db)
+}
+
+// Whether opening would back the library up first, as the hosts ask.
+export const needs_upgrade = (db: TestDb): boolean => app.needs_upgrade(db)
 
 // An empty library at the current schema, with its history installed.
 export function fresh_db(): TestDb {

@@ -10,7 +10,7 @@ import { on_path, run_program } from '@x-tech-laboratories/x-app/agent/programs'
 import type { HostContext, HostServices } from '@x-tech-laboratories/x-app/app/services'
 import { logger } from '../services/log.ts'
 import { find_mpv, MpvEngine, NullEngine } from '@x-tech-laboratories/x-app/mpv'
-import { put_file, type SyncFileStore } from '@x-tech-laboratories/x-app/sync_files'
+import { is_file_name, put_file, type SyncFileStore } from '@x-tech-laboratories/x-app/sync_files'
 import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import type { PicardMethods } from '../shared/api.ts'
@@ -29,7 +29,7 @@ const log = logger('play')
 export async function adopt_cached_covers(database: SqlDatabase, store: SyncFileStore): Promise<number> {
   let moved = 0
   for (const { hash, path } of all_rows<{ hash: string; path: string }>(database, 'SELECT DISTINCT hash, path FROM artwork WHERE hash IS NOT NULL AND path IS NOT NULL')) {
-    if (await store.has(hash)) continue
+    if (!is_file_name(hash) || (await store.has(hash))) continue
     if (!existsSync(path)) continue
     if ((await put_file(store, readFileSync(path))) === hash) moved++
   }

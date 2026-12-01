@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { FileResult, Root, ScanReport } from '../src/shared/types.ts'
 import { FoldersView } from '../src/web/views/FoldersView.tsx'
-import { install_bridge } from './bridge.ts'
+import { emit_event, install_bridge } from './bridge.ts'
 
 // ============================================================================
 // Setup
@@ -24,22 +24,9 @@ const report: ScanReport = {
   marked_missing: 0, errors: [{ path: '/tmp/x-music-fixture/music/broken.flac', message: 'not an audio file' }], duration_ms: 2400
 }
 
-type Listener = (payload: unknown) => void
-
-// Stands in for the main process's events, so a test can play a scan through.
+// The daemon's scan events, played through as it would send them.
 function fake_events(): (event: string, payload: unknown) => void {
-  const listeners = new Map<string, Set<Listener>>()
-  Object.assign(window, {
-    xMusicEvents: {
-      on: (event: string, listener: Listener) => {
-        const set = listeners.get(event) ?? new Set<Listener>()
-        set.add(listener)
-        listeners.set(event, set)
-        return () => set.delete(listener)
-      }
-    }
-  })
-  return (event, payload) => act(() => { for (const listener of listeners.get(event) ?? []) listener(payload) })
+  return (event, payload) => act(() => emit_event(event, payload))
 }
 
 beforeEach(() => {

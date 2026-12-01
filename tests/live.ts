@@ -7,8 +7,7 @@ import { copyFileSync, existsSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { open_library } from '../src/shared/library/store.ts'
-import { bare_db, type TestDb } from './sqlite.ts'
+import { bare_db, type TestDb, open_library } from './sqlite.ts'
 
 export const live_path = (): string => join(homedir(), '.config/x-music/library.db')
 

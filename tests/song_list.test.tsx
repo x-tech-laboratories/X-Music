@@ -4,7 +4,9 @@
 import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { api_method_names, type TrackRow } from '../src/shared/types.ts'
+import { set_page_api } from '@x-tech-laboratories/x-app/app/web/page'
+import { files_api, library_api, player_api } from '../src/shared/api.ts'
+import type { TrackRow } from '../src/shared/types.ts'
 import { browse, library, results } from '../src/web/stores/library.ts'
 import { player, player_status } from '../src/web/stores/player.ts'
 import { SongList } from '../src/web/widgets/SongList.tsx'
@@ -38,9 +40,14 @@ function bridge(listed: TrackRow[]): void {
     'get_merge_preview': new Promise(() => undefined),
     'get_player_status': { state: 'idle', track: null, media: null, position_ms: 0, duration_ms: null, volume: 80, repeat: 'off', shuffle: false, queue: [], context_length: 0, context_index: -1 }
   }
-  // A plain object of every channel, as the preload exposes it.
-  for (const channel of api_method_names) calls.set(channel, vi.fn(async () => answers[channel] ?? answers.get_player_status))
-  Object.assign(window, { xMusic: Object.fromEntries(calls), xMusicEvents: { on: () => () => {} } })
+  // Every call of the library, the music folders and the desktop's player, as the daemon answers them.
+  for (const channel of Object.keys({ ...library_api, ...files_api, ...player_api })) calls.set(channel, vi.fn(async () => answers[channel] ?? answers.get_player_status))
+  const of = (spec: object) => Object.fromEntries(Object.keys(spec).map((name) => [name, calls.get(name)!]))
+  set_page_api({
+    host: 'desktop', calls: of(library_api) as never, device: null, backups: null,
+    tables: { library_files: of(files_api) as never, player: of(player_api) as never },
+    on_change: () => () => undefined, on_event: () => () => undefined
+  })
 }
 
 function show(listed: TrackRow[]): void {

@@ -11,7 +11,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { bytes } from '@x-tech-laboratories/x-app/web/format'
 
 import { describe_upgrade } from '../src/shared/library/legacy.ts'
-import { open_library } from '../src/shared/library/store.ts'
+import { app } from '../src/app.ts'
+import { upgrade_report_of } from '../src/shared/library/feature.ts'
 
 // ── Arguments ────────────────────────────────────────────────────────────────
 
@@ -57,9 +58,11 @@ function counts(database: DatabaseSync): Map<string, number | null> {
 const database = new DatabaseSync(copy)
 const before = counts(database)
 const started = performance.now()
-let report: ReturnType<typeof open_library>
+let report: ReturnType<typeof upgrade_report_of>
 try {
-  report = open_library(database)
+  // As every host opens it: the layout an older X-Music left brought in line, then the base's and X-Music's steps.
+  app.open_store(database)
+  report = upgrade_report_of(database)
 } catch (error) {
   database.close()
   console.error(`The upgrade of the copy at ${copy} stopped, and would stop the same way on the library: ${(error as Error).message}`)

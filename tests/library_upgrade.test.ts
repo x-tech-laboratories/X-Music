@@ -7,10 +7,9 @@ import { legacy_steps } from '../src/shared/library/legacy_steps.ts'
 import { describe_upgrade, is_legacy } from '../src/shared/library/legacy.ts'
 import { unmerge } from '../src/shared/library/merge.ts'
 import { migrations } from '../src/shared/library/migrations/index.ts'
-import { needs_upgrade, open_library } from '../src/shared/library/store.ts'
 import { create_upserter } from '../src/shared/library/identity.ts'
 import { counts, HASH, legacy_library, legacy_schema, OLD_MERGE_SNAPSHOT } from './legacy.ts'
-import { fresh_db, type TestDb } from './sqlite.ts'
+import { fresh_db, type TestDb, open_library, needs_upgrade } from './sqlite.ts'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 

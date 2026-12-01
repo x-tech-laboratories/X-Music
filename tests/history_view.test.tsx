@@ -66,7 +66,7 @@ function install_history(overrides: Record<string, (...args: never[]) => unknown
     restore_version: vi.fn(async () => undefined),
     ...Object.fromEntries(Object.entries(overrides).map(([name, answer]) => [name, vi.fn(async (...args: never[]) => answer(...args))]))
   }
-  Object.assign(window, { xMusicHistory: history })
+  calls = record_calls({ undo_merge: { batch_id: 'merge-a', restored: ['track-4'], survivor: 'track-3' }, ...history })
 }
 
 function show(): void {
@@ -79,7 +79,6 @@ const rows = async (): Promise<HTMLElement[]> => {
 }
 
 beforeEach(() => {
-  calls = record_calls({ undo_merge: { batch_id: 'merge-a', restored: ['track-4'], survivor: 'track-3' } })
   install_history()
 })
 

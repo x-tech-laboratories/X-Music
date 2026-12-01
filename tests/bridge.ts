@@ -3,9 +3,9 @@
 // call recorded by name and answered from a table a test may override.
 
 import { set_page_api } from '@x-tech-laboratories/x-app/app/web/page'
-import type { PageApi } from '@x-tech-laboratories/x-app/app/protocol'
+import { desktop_method_names, type PageApi } from '@x-tech-laboratories/x-app/app/protocol'
 
-import { files_api, picard_api, player_api } from '../src/shared/api.ts'
+import { files_api, library_api, picard_api, player_api } from '../src/shared/api.ts'
 import type { LibraryStats, PlayerStatus } from '../src/shared/types.ts'
 
 export const empty_stats: LibraryStats = { tracks: 0, media: 0, albums: 0, missing: 0, total_ms: 0, schema_version: 1 }
@@ -66,16 +66,16 @@ export function install_bridge(answers: Record<string, unknown> = {}, options: B
     const given = table[channel]
     return typeof given === 'function' ? (given as (...args: unknown[]) => unknown)(...args) : given
   }
-  // Any name answers, as a host's whole table of calls does.
-  const client = (): Record<string, (...args: unknown[]) => Promise<unknown>> => new Proxy({}, { get: (_, name) => (typeof name === 'string' ? answer(name) : undefined) })
   const of = (spec: object) => Object.fromEntries(Object.keys(spec).map((name) => [name, answer(name)]))
+  // The library's calls and the base's settings calls, as a host answers them.
+  const client = () => of({ ...library_api, get_settings: 0, set_setting: 0, export_settings: 0, import_settings: 0 })
   set_page_api({
     host: desktop ? 'desktop' : 'web',
     calls: client() as PageApi['calls'],
     device: null,
     backups: null,
     tables: desktop ? { library_files: of(files_api), player: of(player_api), picard: of(picard_api) } : {},
-    ...(desktop ? { desktop: of({ pick_folder: 0, pick_file: 0, pick_save_path: 0, show_in_folder: 0 }) as never, daemon_is_here: true } : {}),
+    ...(desktop ? { desktop: of(Object.fromEntries(desktop_method_names.map((name) => [name, 0]))) as never, daemon_is_here: true } : {}),
     file_src: async (name) => `x-music-file://${name}`,
     media_src: async (path) => path.replace(/^\//, ''),
     on_change: (listener) => {

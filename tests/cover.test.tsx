@@ -13,19 +13,19 @@ const name = 'Cover of Morning Tone'
 
 describe('track cover', () => {
   it('holds its place while the art loads, then shows the picture', async () => {
-    let answer: (art: { url: string | null; source: string }) => void = () => undefined
+    let answer: (art: { name: string | null; source: string }) => void = () => undefined
     const calls = record_calls({ 'cache_cover': () => new Promise((resolve) => { answer = resolve }) })
 
     render(<TrackCover track_id="track-7" size="medium" alt={name} />)
 
     expect(screen.getByRole('img', { name }).getAttribute('aria-busy')).toBe('true')
-    answer({ url: 'x-music-art://7', source: 'embedded' })
-    await waitFor(() => expect(screen.getByRole('img', { name }).getAttribute('src')).toBe('x-music-art://7'))
-    expect(calls.find((call) => call.channel === 'cache_cover')?.args).toEqual(['track-7', 96])
+    answer({ name: 'cover-7', source: 'embedded' })
+    await waitFor(() => expect(screen.getByRole('img', { name }).getAttribute('src')).toBe('x-music-file://cover-7'))
+    expect(calls.find((call) => call.channel === 'cache_cover')?.args).toEqual(['track-7'])
   })
 
   it('shows the placeholder for a track with no art', async () => {
-    record_calls({ 'cache_cover': { url: null, source: 'none' } })
+    record_calls({ 'cache_cover': { name: null, source: 'none' } })
 
     render(<TrackCover track_id="track-7" size="medium" alt={name} />)
 
@@ -43,11 +43,11 @@ describe('track cover', () => {
   })
 
   it('stays out of the way of screen readers beside a title that names the track', async () => {
-    record_calls({ 'cache_cover': { url: 'x-music-art://7', source: 'embedded' } })
+    record_calls({ 'cache_cover': { name: 'cover-7', source: 'embedded' } })
 
     render(<TrackCover track_id="track-7" size="medium" />)
 
-    await waitFor(() => expect(screen.getByRole('presentation').getAttribute('src')).toBe('x-music-art://7'))
+    await waitFor(() => expect(screen.getByRole('presentation').getAttribute('src')).toBe('x-music-file://cover-7'))
     expect(screen.queryByRole('img')).toBeNull()
   })
 })

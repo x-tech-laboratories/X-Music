@@ -16,7 +16,7 @@ import { first_row } from './database.ts'
 import { track_details } from './details.ts'
 import { find_duplicates, type DuplicateReason } from './duplicates.ts'
 import { track_history } from './history.ts'
-import { is_legacy, upgrade_legacy } from './legacy.ts'
+import { describe_upgrade, is_legacy, upgrade_legacy, type UpgradeReport } from './legacy.ts'
 import { list_recent_merges, merge_preview, merge_tracks, unmerge, type Resolution } from './merge.ts'
 import { migrations } from './migrations/index.ts'
 import { default_picard_settings } from './picard.ts'
@@ -63,12 +63,22 @@ export function needs_layout_upgrade(database: SqlDatabase): boolean {
   return is_legacy(database) || settings_unowned(database)
 }
 
+// What converting each library from before ids every device can make did, such as references it emptied, for the log
+// and for a dry run to report.
+const upgrade_reports = new WeakMap<SqlDatabase, UpgradeReport>()
+
+export const upgrade_report_of = (database: SqlDatabase): UpgradeReport | null => upgrade_reports.get(database) ?? null
+
 // Brings such a library in line before any step runs; the base backs it up first. Foreign keys are off while it
 // reshapes tables, as SQLite asks, and every reference is checked once they are back on.
 export function upgrade_layout(database: SqlDatabase): void {
   database.exec('PRAGMA foreign_keys = OFF')
   try {
-    if (is_legacy(database)) upgrade_legacy(database)
+    if (is_legacy(database)) {
+      const report = upgrade_legacy(database)
+      upgrade_reports.set(database, report)
+      for (const line of describe_upgrade(report)) console.warn(`converting the library: ${line}`)
+    }
     if (settings_unowned(database)) {
       database.exec('CREATE TABLE IF NOT EXISTS schema_versions (owner TEXT PRIMARY KEY, version INTEGER NOT NULL)')
       database.prepare("INSERT INTO schema_versions (owner, version) VALUES ('settings', 1)").run()
