@@ -18,7 +18,7 @@ import { plural } from '@x-tech-laboratories/x-app/web/format'
 import { format_clock } from '@x-tech-laboratories/x-app/durations'
 import { describe_call_error } from '@x-tech-laboratories/x-app/web/errors'
 import { rating_to_stars } from '../../shared/fields.ts'
-import { ipc } from '../lib/types.ts'
+import { ipc } from '../lib/ipc.ts'
 import { library } from '../stores/library.ts'
 
 type TrackId = MergePreview['ids'][number]

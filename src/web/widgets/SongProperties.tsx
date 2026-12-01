@@ -12,7 +12,7 @@ import { PageView } from '@x-tech-laboratories/x-app/web/react/page_view'
 import { DataTable, type TableColumn } from '@x-tech-laboratories/x-app/web/react/table'
 import { Rating } from '@x-tech-laboratories/x-app/web/react/rating'
 import { rating_to_stars } from '../../shared/fields.ts'
-import { ipc, page_ipc } from '../lib/types.ts'
+import { ipc, page_ipc } from '../lib/ipc.ts'
 import { open_track_history } from '../views/HistoryView.tsx'
 import { TrackCover } from './Cover.tsx'
 import s from './SongProperties.module.css'
@@ -150,7 +150,7 @@ function Source({ media }: { media: DetailMedia }) {
           <code className="path">{media.uri}</code>
         </>
       }
-      tools={<button onClick={() => void page_ipc('show_in_folder', media.uri)} disabled={!media.present}>Show in folder</button>}
+      tools={<button onClick={() => void page_ipc.show_in_folder(media.uri)} disabled={!media.present}>Show in folder</button>}
     >
       <Facts rows={[
         ['Format', (media.codec ?? media.kind).toUpperCase()],

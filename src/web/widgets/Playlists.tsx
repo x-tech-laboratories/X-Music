@@ -11,7 +11,7 @@ import { toast } from '@x-tech-laboratories/x-app/web/react/toasts'
 import { describe_call_error } from '@x-tech-laboratories/x-app/web/errors'
 import { plural } from '@x-tech-laboratories/x-app/web/format'
 import type { PlaylistRow } from '../../shared/types.ts'
-import { ipc, page_ipc } from '../lib/types.ts'
+import { ipc, page_ipc } from '../lib/ipc.ts'
 import { browse, library, playlists, type TrackId } from '../stores/library.ts'
 import { view_href } from '../views/routes.ts'
 
@@ -101,10 +101,10 @@ export function delete_playlist(playlist: PlaylistRow): void {
 
 // A playlist file made into a static playlist and opened, saying what the file lists that the library does not hold.
 export async function import_playlist_file(): Promise<void> {
-  const path = await page_ipc('pick_playlist_file')
+  const path = await page_ipc.pick_playlist_file()
   if (!path) return
   try {
-    const imported = await page_ipc('import_playlist_file', path)
+    const imported = await page_ipc.import_playlist_file(path)
     await library.refresh()
     open_playlist(imported.playlist.id)
     const missing = imported.missing.length > 0 ? `; ${plural(imported.missing.length, 'listed file')} not in the library` : ''
@@ -116,10 +116,10 @@ export async function import_playlist_file(): Promise<void> {
 
 // Writes the playlist to a file, its format chosen by the extension.
 export async function export_playlist(playlist: PlaylistRow): Promise<void> {
-  const path = await page_ipc('pick_playlist_save_path', playlist.name)
+  const path = await page_ipc.pick_playlist_save_path(playlist.name)
   if (!path) return
   try {
-    const { written, skipped } = await page_ipc('save_playlist_file', playlist.id, path)
+    const { written, skipped } = await page_ipc.save_playlist_file(playlist.id, path)
     const left_out = skipped > 0 ? `; ${plural(skipped, 'track')} with no file on disk left out` : ''
     toast(`${plural(written, 'track')} written to ${path}${left_out}.`, { tone: skipped > 0 ? 'warn' : 'good' })
   } catch (error) {

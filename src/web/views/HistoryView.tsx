@@ -16,6 +16,7 @@ import type { MergeEntry, TrackSnapshot, TrackState, Version, VersionKind } from
 import { BUILTIN_FIELDS, rating_to_stars } from '../../shared/fields.ts'
 import { library } from '../stores/library.ts'
 import { undo_merge } from '../widgets/MergeView.tsx'
+import { ipc } from '../lib/ipc.ts'
 
 type TrackVersion = Version<TrackSnapshot>
 
@@ -148,7 +149,12 @@ function TrackCell({ snapshot }: { snapshot: TrackSnapshot }) {
 // Restoring
 // ============================================================================
 
-const history = () => window.xMusicHistory
+const history = () => ({
+  list_versions: (item_id: string) => ipc('list_versions', item_id),
+  list_recent_versions: (limit: number) => ipc('list_recent_versions', limit),
+  restore_version: (version_id: string) => ipc('restore_version', version_id),
+  list_recent_merges: (limit: number) => ipc('list_recent_merges', limit)
+})
 
 // Brings a version back after a confirm, since the track's current state becomes a version of its own.
 function restore(version: TrackVersion, on_done: () => void): void {

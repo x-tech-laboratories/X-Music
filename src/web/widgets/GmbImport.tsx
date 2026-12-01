@@ -8,7 +8,7 @@ import { toast } from '@x-tech-laboratories/x-app/web/react/toasts'
 import { describe_call_error } from '@x-tech-laboratories/x-app/web/errors'
 import { format_count, plural } from '@x-tech-laboratories/x-app/web/format'
 import type { GmbPreview, ImportReport } from '../../shared/types.ts'
-import { ipc, page_ipc } from '../lib/types.ts'
+import { ipc, page_ipc } from '../lib/ipc.ts'
 import { library } from '../stores/library.ts'
 import { view_href } from '../views/routes.ts'
 
@@ -113,7 +113,7 @@ export function GmbImport() {
       <Section title="gmusicbrowser">
         <div className="form-rows">
           <FormRow label="Configuration file" id="gmb-path" hint="gmusicbrowser keeps it at ~/.config/gmusicbrowser/gmbrc unless told otherwise.">
-            <PathInput label="Configuration file" value={path} on_change={set_path} pick={() => page_ipc('pick_gmbrc_file')} />
+            <PathInput label="Configuration file" value={path} on_change={set_path} pick={() => page_ipc.pick_gmbrc_file(path)} />
           </FormRow>
         </div>
 

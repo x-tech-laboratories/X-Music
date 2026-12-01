@@ -14,7 +14,7 @@ import { field } from '../../shared/fields.ts'
 import { playlist_filter } from '../../shared/library/playlists.ts'
 import { parse_search, set_fields_named } from '../../shared/query/search.ts'
 import { sanitize_pane_values, sanitize_sort_keys, seed_random_sort } from '../../shared/viewstate.ts'
-import { ipc } from '../lib/types.ts'
+import { ipc } from '../lib/ipc.ts'
 
 // A track's id as the main process hands it over, never read as a number.
 export type TrackId = TrackRow['id']

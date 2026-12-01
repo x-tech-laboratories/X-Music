@@ -1,13 +1,17 @@
-// The page's log on X-Libs: records join the main process's log at the levels it sets, uncaught errors included.
+// The page's log: records by scope at the levels X_MUSIC_LOG's page part would set, written to the console, where the
+// desktop app's window and a browser's developer tools show them.
 
-import { create_page_log } from '@x-tech-laboratories/x-app/web/page_log'
+import { create_logger, parse_level_spec, format_record } from '@x-tech-laboratories/x-app/log'
 
-// Read from the window at each call, so a test's stand-in bridge is the one used.
-export const page_log = create_page_log({
-  write_log: (record) => window.xMusicLog.write_log(record),
-  get_log_levels: () => window.xMusicLog.get_log_levels()
-})
+const levels = parse_level_spec(undefined)
 
-export const logger = page_log.logger
+export function logger(scope: string) {
+  return create_logger(`page.${scope}`, levels, (record) => {
+    const line = format_record(record)
+    if (record.level === 'critical' || record.level === 'error') console.error(line)
+    else if (record.level === 'warn') console.warn(line)
+    else console.info(line)
+  })
+}
 
 export const log = logger('renderer')
