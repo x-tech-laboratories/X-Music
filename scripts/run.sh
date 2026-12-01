@@ -20,11 +20,10 @@ else
   # X_MUSIC_SCRATCH keeps one scratch folder across runs; otherwise each run gets a new one.
   X_MUSIC_SCRATCH="${X_MUSIC_SCRATCH:-$(mktemp -d -t x-music-scratch.XXXXXX)}"
   mkdir -p "$X_MUSIC_SCRATCH/profile"
-  : "${X_MUSIC_DB:=$X_MUSIC_SCRATCH/library.db}"
-  export X_MUSIC_DB
-  args=("--user-data-dir=$X_MUSIC_SCRATCH/profile" ${args[@]+"${args[@]}"})
+  # The base app keeps the library, the daemon's socket and its log in this profile, never the user's own.
+  export X_MUSIC_USER_DATA="$X_MUSIC_SCRATCH/profile"
   echo "x-music: scratch folder $X_MUSIC_SCRATCH"
-  echo "x-music: database $X_MUSIC_DB"
+  echo "x-music: library $X_MUSIC_USER_DATA/library.db"
 fi
 
 # The app runs outside the dev shell, so point it at an mpv if one is not on PATH.
@@ -36,11 +35,11 @@ fi
 
 ELECTRON="${ELECTRON_EXEC:-$(command -v electron || true)}"
 if [[ -z "$ELECTRON" ]]; then
-  ELECTRON=$(ls -d /nix/store/*-electron-43.*/bin/electron 2>/dev/null | head -1)
+  ELECTRON=$(ls -d /nix/store/*-electron-45.*/bin/electron 2>/dev/null | head -1)
 fi
 [[ -n "$ELECTRON" ]] || { echo "no electron found; run inside 'nix develop'" >&2; exit 1; }
 
-[[ -f out/main/index.js ]] || npx electron-vite build
+[[ -f out/main/index.js ]] || npx electron-vite build -c config/electron.vite.config.ts
 
 echo "x-music: $ELECTRON"
 exec "$ELECTRON" . --no-sandbox ${args[@]+"${args[@]}"}

@@ -12,11 +12,17 @@ import { music_settings } from '../src/web/views/settings.tsx'
 import { results } from '../src/web/stores/library.ts'
 import { install_bridge, type Call } from './bridge.ts'
 
-function show(): void {
-  render(<><SettingsPage categories={[{ heading: 'General', sections: music_settings() }]} /><Dialogs /></>)
+let saved: [string, unknown][] = []
+
+function show(settings: Record<string, unknown> = {}): void {
+  const set_setting = async (key: string, value: unknown): Promise<void> => void saved.push([key, value])
+  render(<><SettingsPage categories={[{ heading: 'General', sections: music_settings({ settings, set_setting }) }]} /><Dialogs /></>)
 }
 
-beforeEach(() => install_bridge())
+beforeEach(() => {
+  install_bridge()
+  saved = []
+})
 
 afterEach(() => {
   cleanup()
@@ -28,7 +34,7 @@ describe('settings sections', () => {
     show()
 
     const outline = screen.getByRole('navigation', { name: 'Settings sections' })
-    expect(within(outline).getAllByRole('link').map((link) => link.textContent)).toEqual(['MusicBrainz Picard', 'Library'])
+    expect(within(outline).getAllByRole('link').map((link) => link.textContent)).toEqual(['MusicBrainz Picard', 'Library', 'History'])
   })
 
   it('leaves Picard and clearing out of a browser that works on a server', () => {
@@ -63,6 +69,19 @@ describe('settings sections', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Clear library' }))
 
     await waitFor(() => expect(cleared).toBe(1))
+  })
+})
+
+describe('history', () => {
+  it('keeps changes for the base\'s days, a year unless set, and saves a change', async () => {
+    show({ history_days: 90 })
+
+    const field = screen.getByDisplayValue('90')
+    expect(field.getAttribute('aria-label')).toBe('Keep changes for')
+    fireEvent.change(field, { target: { value: '30' } })
+    fireEvent.blur(field)
+
+    await waitFor(() => expect(saved).toEqual([['history_days', 30]]))
   })
 })
 

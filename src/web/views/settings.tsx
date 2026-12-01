@@ -2,7 +2,8 @@
 
 import { useRef, useState } from 'react'
 import { confirm_dialog } from '@x-tech-laboratories/x-app/web/react/dialog'
-import { PathInput, Switch } from '@x-tech-laboratories/x-app/web/react/controls'
+import type { PageSettingsProps } from '@x-tech-laboratories/x-app/app/web/app_page'
+import { NumberField, PathInput, Switch } from '@x-tech-laboratories/x-app/web/react/controls'
 import { Facts, SettingRow, type SettingsSection } from '@x-tech-laboratories/x-app/web/react/layout'
 import { Loaded, use_resource } from '@x-tech-laboratories/x-app/web/react/states'
 import { use_watch } from '@x-tech-laboratories/x-app/web/react/watch'
@@ -57,6 +58,31 @@ function LibraryDatabase() {
         </SettingRow>
       )}
     </>
+  )
+}
+
+// ============================================================================
+// History
+// ============================================================================
+
+// How long track versions are kept, the base's history_days, saved as it changes; older ones are pruned.
+function HistoryKeeping({ days, set_days }: { days: number; set_days: (days: number) => Promise<void> }) {
+  const [shown, set_shown] = useState(days)
+  async function change(next: number | null): Promise<void> {
+    if (next === null || next < 1) return
+    const before = shown
+    set_shown(next)
+    try {
+      await set_days(next)
+    } catch (error) {
+      set_shown(before)
+      toast(`Could not change how long changes are kept: ${describe_call_error(error)}`, { tone: 'bad' })
+    }
+  }
+  return (
+    <SettingRow label="Keep changes for" hint="Older changes are pruned; each track always keeps its latest.">
+      <NumberField label="Keep changes for" bare unit="days" min={1} value={shown} on_change={(next) => void change(next)} />
+    </SettingRow>
   )
 }
 
@@ -118,9 +144,15 @@ function PicardSettingsSection() {
 // X-Music's own sections of Settings → General: Picard, on the desktop app working on its own computer's files, and
 // the library's contents with clearing it, where the viewer reaches the music folders. The base adds Appearance,
 // Sync, Backups, the MCP server and the history's days.
-export function music_settings(): SettingsSection[] {
+export function music_settings({ settings, set_setting }: PageSettingsProps): SettingsSection[] {
   const sections: SettingsSection[] = []
   if (picard()) sections.push({ id: 'picard', heading: 'MusicBrainz Picard', hint: PICARD_WARNING, content: <PicardSettingsSection /> })
   sections.push({ id: 'library', heading: 'Library', content: <LibraryDatabase /> })
+  sections.push({
+    id: 'history',
+    heading: 'History',
+    hint: 'Every change to a track is kept, to look back on or restore under History. Plays and skips are counted, not kept as changes.',
+    content: <HistoryKeeping days={Number(settings.history_days ?? 365)} set_days={(days) => set_setting('history_days', days)} />
+  })
   return sections
 }
