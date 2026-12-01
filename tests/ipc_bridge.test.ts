@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { trusted_sender } from '@main/sender'
-import { is_read_only } from '@shared/api'
-import { api_method_names, history_channels, page_method_names, x_music_bridge, x_music_events, x_music_history_bridge, x_music_log_bridge, x_music_page_bridge, type PlayerStatus } from '@shared/ipc'
+import { trusted_sender } from '../src/main/sender.ts'
+import { is_read_only } from '../src/shared/api.ts'
+import { api_method_names, history_channels, page_method_names, x_music_bridge, x_music_events, x_music_history_bridge, x_music_log_bridge, x_music_page_bridge, type PlayerStatus } from '../src/shared/types.ts'
 
 type Answer = (event: unknown, ...args: unknown[]) => Promise<unknown>
 

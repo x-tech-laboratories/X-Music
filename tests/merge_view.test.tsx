@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // Merging tracks: the sources side by side on X-Libs' merge grid, the picked winners sent as resolutions, and Undo in a toast.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { Toasts } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import type { MergePreview, MergeResult } from '@shared/ipc'
+import { Toasts } from '@x-tech-laboratories/x-app/web/react/toasts'
+import type { MergePreview, MergeResult } from '../src/shared/types.ts'
 import { MergeView } from '../src/web/widgets/MergeView.tsx'
 import { record_calls } from './calls.ts'
 

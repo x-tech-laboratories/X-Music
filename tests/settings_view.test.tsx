@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // The Settings page: preferences, the library database and its backups, and the version, on X-Libs' SettingsPage.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { Dialogs } from '@x-tech-laboratories/x-libs/web/react/dialog'
+import { Dialogs } from '@x-tech-laboratories/x-app/web/react/dialog'
 import { SettingsView } from '../src/web/views/SettingsView.tsx'
 import { results } from '../src/web/stores/library.ts'
 import { install_bridge, type Call } from './bridge.ts'

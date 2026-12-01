@@ -1,6 +1,6 @@
 // Folders: the music folders the library is built from, and scanning them.
 
-import { PageHeading } from '@x-tech-laboratories/x-libs/web/react/layout'
+import { PageHeading } from '@x-tech-laboratories/x-app/web/react/layout'
 import { ScanPanel } from '../widgets/ScanPanel.tsx'
 
 export function FoldersView() {

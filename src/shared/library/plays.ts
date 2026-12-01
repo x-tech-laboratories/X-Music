@@ -2,11 +2,11 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { and, asc, count, desc, drizzle_of, eq, sql } from '@x-tech-laboratories/x-libs/drizzle'
-import type { SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { and, asc, count, desc, drizzle_of, eq, sql } from '@x-tech-laboratories/x-app/drizzle'
+import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
-import type { PlayerTrack } from '../ipc.ts'
-import { first_row, new_id } from './database.ts'
+import type { PlayerMedia, PlayerTrack } from '../types.ts'
+import { first_row, play_id } from './database.ts'
 import { media, play_history, tracks } from './schema.ts'
 
 // ── Reading ──────────────────────────────────────────────────────────────────
@@ -48,6 +48,14 @@ export function list_playable_files(database: SqlDatabase, track_id: string): Pl
     .all()
 }
 
+// The file a page playing on its own streams for a track: the best one this host last saw, with the track's ReplayGain;
+// null when the track has none. The host streaming it checks it is still there.
+export function playable_media(database: SqlDatabase, track_id: string): PlayerMedia | null {
+  const best = list_playable_files(database, track_id)[0]
+  if (!best) return null
+  return { id: best.id, uri: best.uri, start_ms: best.start_ms, end_ms: best.end_ms, gain_db: best.track_gain }
+}
+
 export function has_any_file(database: SqlDatabase, track_id: string): boolean {
   return drizzle_of(database).select({ total: count() }).from(media).where(and(eq(media.track_id, track_id), eq(media.kind, 'file'))).get()!.total > 0
 }
@@ -62,10 +70,10 @@ export function count_play(database: SqlDatabase, track_id: string, at: number):
   drizzle_of(database).update(tracks)
     .set({ play_count: sql`${tracks.play_count} + 1`, last_played: at, first_played: sql`COALESCE(${tracks.first_played}, ${at})` })
     .where(eq(tracks.id, track_id)).run()
-  drizzle_of(database).insert(play_history).values({ id: new_id(), track_id, at, kind: 0 }).onConflictDoNothing().run()
+  drizzle_of(database).insert(play_history).values({ id: play_id(track_id, at, 0), track_id, at, kind: 0 }).onConflictDoNothing().run()
 }
 
 export function count_skip(database: SqlDatabase, track_id: string, at: number): void {
   drizzle_of(database).update(tracks).set({ skip_count: sql`${tracks.skip_count} + 1`, last_skipped: at }).where(eq(tracks.id, track_id)).run()
-  drizzle_of(database).insert(play_history).values({ id: new_id(), track_id, at, kind: 1 }).onConflictDoNothing().run()
+  drizzle_of(database).insert(play_history).values({ id: play_id(track_id, at, 1), track_id, at, kind: 1 }).onConflictDoNothing().run()
 }

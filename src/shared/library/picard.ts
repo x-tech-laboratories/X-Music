@@ -2,10 +2,10 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { and, asc, drizzle_of, eq, inArray, isNull } from '@x-tech-laboratories/x-libs/drizzle'
-import type { SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { and, asc, drizzle_of, eq, inArray, isNull } from '@x-tech-laboratories/x-app/drizzle'
+import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
-import type { PicardSettings } from '../ipc.ts'
+import type { PicardSettings } from '../types.ts'
 import { media, settings } from './schema.ts'
 
 // ── Settings ─────────────────────────────────────────────────────────────────

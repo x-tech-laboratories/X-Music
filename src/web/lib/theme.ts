@@ -1,7 +1,7 @@
 // The theme choice, kept in X-Music's prefs under the key it has always used.
 
-import { browser_storage, one_of, read_pref, write_pref } from '@x-tech-laboratories/x-libs/web/prefs'
-import { theme_choice, type Theme } from '@x-tech-laboratories/x-libs/web/theme'
+import { browser_storage, one_of, read_pref, write_pref } from '@x-tech-laboratories/x-app/web/prefs'
+import { theme_choice, type Theme } from '@x-tech-laboratories/x-app/web/theme'
 
 const key = 'x-music.pref.theme'
 const is_theme = one_of<Theme>('system', 'light', 'dark')

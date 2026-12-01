@@ -1,9 +1,9 @@
 // A deterministic synthetic library. Every test that needs data builds it from here so that a
 // failure is reproducible from its seed alone.
 
-import type { FilterRecord, FilterScalar } from '@x-tech-laboratories/x-libs/filter'
+import type { FilterRecord, FilterScalar } from '@x-tech-laboratories/x-app/filter'
 
-import { BUILTIN_FIELDS } from '@shared/fields'
+import { BUILTIN_FIELDS } from '../src/shared/fields.ts'
 
 // One track as the corpus makes it: its own columns, its files, its multi-value fields and extras by field id.
 export interface CorpusTrack {

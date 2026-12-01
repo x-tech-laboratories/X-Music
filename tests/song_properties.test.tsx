@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // A track's properties: its facts, its sources, its raw tags and its plays, each a section of the page, and its history.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { Dialogs } from '@x-tech-laboratories/x-libs/web/react/dialog'
-import type { DetailMedia, TrackDetails } from '@shared/ipc'
+import { Dialogs } from '@x-tech-laboratories/x-app/web/react/dialog'
+import type { DetailMedia, TrackDetails } from '../src/shared/types.ts'
 import { SongProperties } from '../src/web/widgets/SongProperties.tsx'
 import { record_calls } from './calls.ts'
 

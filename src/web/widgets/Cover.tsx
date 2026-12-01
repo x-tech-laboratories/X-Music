@@ -1,9 +1,9 @@
 // A track's cover art at one of Halon's cover sizes, asked of the main process and held blank while it is found, or a music note when there is none.
 
-import { Cover, cover_source } from '@x-tech-laboratories/x-libs/web/react/media'
-import { Icon, MusicIcon } from '@x-tech-laboratories/x-libs/web/react/icons'
-import { use_resource } from '@x-tech-laboratories/x-libs/web/react/states'
-import { page_ipc } from '../lib/ipc.ts'
+import { Cover, cover_source } from '@x-tech-laboratories/x-app/web/react/media'
+import { Icon, MusicIcon } from '@x-tech-laboratories/x-app/web/react/icons'
+import { use_resource } from '@x-tech-laboratories/x-app/web/react/states'
+import { page_ipc } from '../lib/types.ts'
 
 export type CoverSize = 'small' | 'medium' | 'large'
 

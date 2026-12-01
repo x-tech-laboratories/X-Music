@@ -2,10 +2,10 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { and, drizzle_of, eq } from '@x-tech-laboratories/x-libs/drizzle'
-import type { SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { and, drizzle_of, eq } from '@x-tech-laboratories/x-app/drizzle'
+import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
-import { new_id } from './database.ts'
+import { value_id } from './database.ts'
 import { track_extras, track_values, values_ } from './schema.ts'
 
 // ── Values ───────────────────────────────────────────────────────────────────
@@ -13,7 +13,7 @@ import { track_extras, track_values, values_ } from './schema.ts'
 // The id of a field's value, added when it is new.
 export function intern_value(database: SqlDatabase, field_id: number, value: string): string {
   const db = drizzle_of(database)
-  db.insert(values_).values({ id: new_id(), field_id, value }).onConflictDoNothing().run()
+  db.insert(values_).values({ id: value_id(field_id, value), field_id, value }).onConflictDoNothing().run()
   return db
     .select({ id: values_.id })
     .from(values_)

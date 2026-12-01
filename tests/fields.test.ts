@@ -2,8 +2,8 @@
 // every library already on disk, so these tests are a compatibility lock, not a style check.
 
 import { describe, expect, it } from 'vitest'
-import { track_catalogue } from '@shared/query/catalogue'
-import { BUILTIN_FIELDS, field, fields_with, rating_to_stars, stars_to_rating } from '@shared/fields'
+import { track_catalogue } from '../src/shared/query/catalogue.ts'
+import { BUILTIN_FIELDS, field, fields_with, rating_to_stars, stars_to_rating } from '../src/shared/fields.ts'
 
 describe('field catalogue', () => {
   it('has unique field ids', () => {

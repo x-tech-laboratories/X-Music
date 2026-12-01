@@ -1,7 +1,7 @@
 // A stand-in for the preload bridge, so a rendered test can mount the whole window without a main process.
 
-import { page_log_method_names } from '@x-tech-laboratories/x-libs/log_protocol'
-import { api_method_names, history_channels, page_method_names, type LibraryStats, type PlayerStatus } from '@shared/ipc'
+import { page_log_method_names } from '@x-tech-laboratories/x-app/log_protocol'
+import { api_method_names, history_channels, page_method_names, type LibraryStats, type PlayerStatus } from '../src/shared/types.ts'
 
 export const empty_stats: LibraryStats = { tracks: 0, media: 0, albums: 0, missing: 0, total_ms: 0, schema_version: 1, path: '/tmp/x-music-test.db' }
 

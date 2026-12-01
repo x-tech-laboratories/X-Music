@@ -6,9 +6,9 @@ import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdtempSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { take_staged_restore } from '@x-tech-laboratories/x-libs/server/sqlite_backups'
+import { take_staged_restore } from '@x-tech-laboratories/x-app/server/sqlite_backups'
 
-import { library_backups, open_library_backed_up } from '@main/backups'
+import { library_backups, open_library_backed_up } from '../src/main/backups.ts'
 import { legacy_library } from './legacy.ts'
 import { bare_db } from './sqlite.ts'
 

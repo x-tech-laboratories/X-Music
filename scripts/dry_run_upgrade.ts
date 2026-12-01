@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-import { bytes } from '@x-tech-laboratories/x-libs/web/format'
+import { bytes } from '@x-tech-laboratories/x-app/web/format'
 
 import { describe_upgrade } from '../src/shared/library/legacy.ts'
 import { open_library } from '../src/shared/library/store.ts'

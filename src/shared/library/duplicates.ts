@@ -3,7 +3,7 @@
 // §3.5.0's identity rule narrow is that guessing happens in a reviewable place, with the evidence
 // shown, rather than silently at import time.
 
-import type { SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import { all_rows, placeholders } from './database.ts'
 

@@ -1,6 +1,6 @@
 // The page's log on X-Libs: records join the main process's log at the levels it sets, uncaught errors included.
 
-import { create_page_log } from '@x-tech-laboratories/x-libs/web/page_log'
+import { create_page_log } from '@x-tech-laboratories/x-app/web/page_log'
 
 // Read from the window at each call, so a test's stand-in bridge is the one used.
 export const page_log = create_page_log({

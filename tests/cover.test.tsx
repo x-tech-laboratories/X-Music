@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // A track's cover: held blank while it loads, the picture once found, and the placeholder when there is none.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { TrackCover } from '../src/web/widgets/Cover.tsx'

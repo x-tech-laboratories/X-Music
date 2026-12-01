@@ -1,11 +1,11 @@
 // The api_spec other programs read: one description per call, reads marked as reads, and arguments taken by name.
 
 import { describe, expect, it } from 'vitest'
-import { input_schema, positional_args } from '@x-tech-laboratories/x-libs/api_spec'
-import { is_read_only, mcp_instructions, x_music_api } from '@shared/api'
-import type { FilterNode } from '@x-tech-laboratories/x-libs/filter'
-import { api_method_names, history_channels, page_method_names, x_music_bridge, type TrackRow } from '@shared/ipc'
-import { query_tracks } from '@shared/library/store'
+import { input_schema, positional_args } from '@x-tech-laboratories/x-app/api_spec'
+import { is_read_only, mcp_instructions, x_music_api } from '../src/shared/api.ts'
+import type { FilterNode } from '@x-tech-laboratories/x-app/filter'
+import { api_method_names, history_channels, page_method_names, x_music_bridge, type TrackRow } from '../src/shared/types.ts'
+import { query_tracks } from '../src/shared/library/store.ts'
 import { add_track, fresh_db } from './sqlite.ts'
 
 describe('api spec', () => {

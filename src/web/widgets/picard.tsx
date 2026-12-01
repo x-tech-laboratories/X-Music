@@ -1,11 +1,11 @@
 // Tagging with MusicBrainz Picard from the window: a warning that Picard writes to the files, the hand-off, and word
 // when the Picard window has closed and its files were read again.
 
-import { confirm_dialog } from '@x-tech-laboratories/x-libs/web/react/dialog'
-import { toast } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import { plural } from '@x-tech-laboratories/x-libs/web/format'
-import type { PicardClosed } from '@shared/ipc'
-import { page_ipc } from '../lib/ipc.ts'
+import { confirm_dialog } from '@x-tech-laboratories/x-app/web/react/dialog'
+import { toast } from '@x-tech-laboratories/x-app/web/react/toasts'
+import { plural } from '@x-tech-laboratories/x-app/web/format'
+import type { PicardClosed } from '../../shared/types.ts'
+import { page_ipc } from '../lib/types.ts'
 
 // ============================================================================
 // Handing off

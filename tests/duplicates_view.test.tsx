@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // The Duplicates page: the ways of matching as switches, the groups found with their ratings as stars, and a quick merge undone from its toast.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { Toasts } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import type { DuplicateGroup, MergeResult } from '@shared/ipc'
+import { Toasts } from '@x-tech-laboratories/x-app/web/react/toasts'
+import type { DuplicateGroup, MergeResult } from '../src/shared/types.ts'
 import { DuplicatesView } from '../src/web/views/DuplicatesView.tsx'
 import { install_bridge, type Call } from './bridge.ts'
 

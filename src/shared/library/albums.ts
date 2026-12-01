@@ -3,11 +3,11 @@
 // recomputed. The importer and the scanner both key albums through this file, so the same file
 // read by either lands on the same album.
 
-import { drizzle_of, eq } from '@x-tech-laboratories/x-libs/drizzle'
-import type { SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { drizzle_of, eq } from '@x-tech-laboratories/x-app/drizzle'
+import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import { field } from '../fields.ts'
-import { all_rows, new_id, run } from './database.ts'
+import { album_id_for, all_rows, run } from './database.ts'
 import { albums, tracks } from './schema.ts'
 
 const KEY_SEP = '\x1f'
@@ -149,7 +149,7 @@ export function regroup_albums(database: SqlDatabase): RegroupReport {
 
   for (const [key, g] of groups) {
     if (g.artists.size < COMPILATION_ARTISTS) continue
-    db.insert(albums).values({ id: new_id(), match_key: key, name: g.input.album ?? null, year: g.input.year ?? null, is_compilation: 1, added: now })
+    db.insert(albums).values({ id: album_id_for(key), match_key: key, name: g.input.album ?? null, year: g.input.year ?? null, is_compilation: 1, added: now })
       .onConflictDoUpdate({ target: albums.match_key, set: { is_compilation: 1 } }).run()
     const album_id = db.select({ id: albums.id }).from(albums).where(eq(albums.match_key, key)).get()!.id
     for (const track_id of g.tracks) db.update(tracks).set({ album_id }).where(eq(tracks.id, track_id)).run()

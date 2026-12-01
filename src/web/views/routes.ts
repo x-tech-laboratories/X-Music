@@ -1,8 +1,8 @@
 // The app's views, each at its own route such as #/folders, and the pages opened over a view, such as a track's properties at #/library/properties/<id>.
 
-import { CopyIcon, DownloadIcon, FolderIcon, HistoryIcon, MusicIcon } from '@x-tech-laboratories/x-libs/web/react/icons'
-import type { ShellView } from '@x-tech-laboratories/x-libs/web/react/shell'
-import { current_route, link } from '@x-tech-laboratories/x-libs/web/router'
+import { CopyIcon, DownloadIcon, FolderIcon, HistoryIcon, MusicIcon } from '@x-tech-laboratories/x-app/web/react/icons'
+import type { ShellView } from '@x-tech-laboratories/x-app/web/react/shell'
+import { current_route, link } from '@x-tech-laboratories/x-app/web/router'
 
 // ============================================================================
 // Views

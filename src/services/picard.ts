@@ -3,10 +3,10 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
-import type { PicardClosed, PicardHandoff, PicardSetup, ScanReport } from '@shared/ipc'
-import { get_picard_settings, handoff_files, rescan_targets, type Rescan } from '@shared/library/picard'
+import type { PicardClosed, PicardHandoff, PicardSetup, ScanReport } from '../shared/types.ts'
+import { get_picard_settings, handoff_files, rescan_targets, type Rescan } from '../shared/library/picard.ts'
 
 // ── Finding Picard ───────────────────────────────────────────────────────────
 

@@ -1,9 +1,13 @@
+.claude/
 node_modules
 out/
 dist/
 result
+result-*
 *.db
 *.db-wal
 *.db-shm
 *.tsbuildinfo
+dev-data/
 coverage/
+android/

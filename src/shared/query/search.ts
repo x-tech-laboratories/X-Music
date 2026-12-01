@@ -3,8 +3,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { leaf, type FilterNode } from '@x-tech-laboratories/x-libs/filter'
-import { parse_filter_query, type ParsedQuery, type QueryField, type QueryFieldKind } from '@x-tech-laboratories/x-libs/filter_query'
+import { leaf, type FilterNode } from '@x-tech-laboratories/x-app/filter'
+import { parse_filter_query, type ParsedQuery, type QueryField, type QueryFieldKind } from '@x-tech-laboratories/x-app/filter_query'
 
 import { BUILTIN_FIELDS, stars_to_rating, type FieldDescriptor } from '../fields.ts'
 

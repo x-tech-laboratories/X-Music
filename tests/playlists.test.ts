@@ -2,11 +2,11 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { leaf } from '@x-tech-laboratories/x-libs/filter'
+import { leaf } from '@x-tech-laboratories/x-app/filter'
 import {
   add_to_playlist, create_playlist, delete_playlist, export_entries, import_playlist_entries, list_playlists, move_in_playlist, playlist_filter, playlist_track_ids, remove_from_playlist, rename_playlist
-} from '@shared/library/playlists'
-import { query_tracks } from '@shared/library/store'
+} from '../src/shared/library/playlists.ts'
+import { query_tracks } from '../src/shared/library/store.ts'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

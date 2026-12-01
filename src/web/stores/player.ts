@@ -1,11 +1,11 @@
 // Playback view state. The decisions all live in the main process; this mirrors status and
 // interpolates the position between ticks so the seek bar moves smoothly without a 60 Hz IPC feed.
 
-import { create_store } from '@x-tech-laboratories/x-libs/web/store'
-import { describe_call_error } from '@x-tech-laboratories/x-libs/web/errors'
-import { toast } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import type { PlayerStatus, RepeatMode } from '@shared/ipc'
-import { ipc } from '../lib/ipc.ts'
+import { create_store } from '@x-tech-laboratories/x-app/web/store'
+import { describe_call_error } from '@x-tech-laboratories/x-app/web/errors'
+import { toast } from '@x-tech-laboratories/x-app/web/react/toasts'
+import type { PlayerStatus, RepeatMode } from '../../shared/types.ts'
+import { ipc } from '../lib/types.ts'
 
 // ============================================================================
 // State

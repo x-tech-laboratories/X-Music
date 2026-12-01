@@ -7,16 +7,16 @@ import { readdir, stat } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { parseFile } from 'music-metadata'
 
-import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
-import type { FileResult, ScanProgress, ScanReport } from '@shared/ipc'
-import { regroup_albums, split_values } from '@shared/library/albums'
-import { and, drizzle_of, eq } from '@x-tech-laboratories/x-libs/drizzle'
-import { media as media_table } from '@shared/library/schema'
-import { create_upserter, type MediaCandidate, type TrackCandidate } from '@shared/library/identity'
+import type { FileResult, ScanProgress, ScanReport } from '../shared/types.ts'
+import { regroup_albums, split_values } from '../shared/library/albums.ts'
+import { and, drizzle_of, eq } from '@x-tech-laboratories/x-app/drizzle'
+import { media as media_table } from '../shared/library/schema.ts'
+import { create_upserter, type MediaCandidate, type TrackCandidate } from '../shared/library/identity.ts'
 import { hash_audio, needs_rehash } from './audio_hash.ts'
 
-export type { FileOutcome, FileResult, ScanProgress, ScanReport } from '@shared/ipc'
+export type { FileOutcome, FileResult, ScanProgress, ScanReport } from '../shared/types.ts'
 
 export const AUDIO_EXTENSIONS = new Set([
   '.mp3', '.flac', '.ogg', '.oga', '.opus', '.m4a', '.m4b', '.mp4', '.aac', '.wav', '.aiff',

@@ -5,8 +5,8 @@
 // nothing with no visible cause, so everything restored is checked against the current catalogue
 // and anything unrecognised is dropped.
 
-import { keep_known_ids } from '@x-tech-laboratories/x-libs/api_spec'
-import { random_field, type SortKey } from '@x-tech-laboratories/x-libs/filter'
+import { keep_known_ids } from '@x-tech-laboratories/x-app/api_spec'
+import { random_field, type SortKey } from '@x-tech-laboratories/x-app/filter'
 
 import { FIELDS_BY_ID } from './fields.ts'
 import { upgrade_sort } from './filter_shapes.ts'

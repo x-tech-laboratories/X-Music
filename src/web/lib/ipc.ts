@@ -1,8 +1,8 @@
 // Renderer-side entry point for every IPC call. contextBridge clones arguments before any preload code runs, so an
 // uncloneable value such as a Proxy is flattened here, in the page.
 
-import { with_cloneable_arguments, type Client } from '@x-tech-laboratories/x-libs/electron/bridge'
-import type { ApiName, PageName, XMusicApi, XMusicPageApi } from '@shared/ipc'
+import { with_cloneable_arguments, type Client } from '@x-tech-laboratories/x-app/electron/bridge'
+import type { ApiName, PageName, XMusicApi, XMusicPageApi } from '../../shared/types.ts'
 
 type Methods<Table> = Record<keyof Table, (...args: never[]) => unknown>
 

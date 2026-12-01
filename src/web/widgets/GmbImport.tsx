@@ -1,14 +1,14 @@
 // Bringing in a gmusicbrowser library: its configuration file previewed, what to bring in, and what came in.
 
 import { useEffect, useState } from 'react'
-import { PathInput, Switch } from '@x-tech-laboratories/x-libs/web/react/controls'
-import { Facts, FormRow, Section, SettingRow, Tile, Tiles, Toolbar } from '@x-tech-laboratories/x-libs/web/react/layout'
-import { Loaded, use_resource } from '@x-tech-laboratories/x-libs/web/react/states'
-import { toast } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import { describe_call_error } from '@x-tech-laboratories/x-libs/web/errors'
-import { format_count, plural } from '@x-tech-laboratories/x-libs/web/format'
-import type { GmbPreview, ImportReport } from '@shared/ipc'
-import { ipc, page_ipc } from '../lib/ipc.ts'
+import { PathInput, Switch } from '@x-tech-laboratories/x-app/web/react/controls'
+import { Facts, FormRow, Section, SettingRow, Tile, Tiles, Toolbar } from '@x-tech-laboratories/x-app/web/react/layout'
+import { Loaded, use_resource } from '@x-tech-laboratories/x-app/web/react/states'
+import { toast } from '@x-tech-laboratories/x-app/web/react/toasts'
+import { describe_call_error } from '@x-tech-laboratories/x-app/web/errors'
+import { format_count, plural } from '@x-tech-laboratories/x-app/web/format'
+import type { GmbPreview, ImportReport } from '../../shared/types.ts'
+import { ipc, page_ipc } from '../lib/types.ts'
 import { library } from '../stores/library.ts'
 import { view_href } from '../views/routes.ts'
 

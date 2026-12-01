@@ -2,9 +2,9 @@
 // the round-trip through unmerge is the test that matters most here.
 
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
-import { list_recent_merges, merge_preview, merge_tracks, unmerge } from '@shared/library/merge'
-import { field } from '@shared/fields'
-import { new_id } from '@shared/library/database'
+import { list_recent_merges, merge_preview, merge_tracks, unmerge } from '../src/shared/library/merge.ts'
+import { field } from '../src/shared/fields.ts'
+import { new_id } from '../src/shared/library/database.ts'
 import { fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

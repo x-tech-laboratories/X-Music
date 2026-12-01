@@ -3,10 +3,10 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { and, asc, count, desc, drizzle_of, eq, or, sql } from '@x-tech-laboratories/x-libs/drizzle'
-import type { SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { and, asc, count, desc, drizzle_of, eq, or, sql } from '@x-tech-laboratories/x-app/drizzle'
+import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
-import { new_id } from './database.ts'
+import { artwork_id_for } from './database.ts'
 import { artwork, media, tracks } from './schema.ts'
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
@@ -62,7 +62,7 @@ export function record_artwork(database: SqlDatabase, track_id: string, album_id
   drizzle_of(database)
     .insert(artwork)
     .values({
-      id: new_id(),
+      id: artwork_id_for(album_id, track_id),
       album_id,
       track_id: album_id === null ? track_id : null,
       source: found.source,

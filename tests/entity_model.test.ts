@@ -2,7 +2,7 @@
 // tests pin the invariants that follow from that (DESIGN-SPEC §3).
 
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
-import { new_id } from '@shared/library/database'
+import { new_id } from '../src/shared/library/database.ts'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

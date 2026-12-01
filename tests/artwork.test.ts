@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { find_folder_image, image_size, lookup_artwork, resolve_artwork, forget_misses }
-  from '@main/library/artwork'
-import { new_id } from '@shared/library/database'
+  from '../src/main/library/artwork.ts'
+import { new_id } from '../src/shared/library/database.ts'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 
 let dir: string

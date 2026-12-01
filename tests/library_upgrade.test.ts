@@ -3,12 +3,12 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { legacy_steps } from '@shared/library/legacy_steps'
-import { describe_upgrade, is_legacy } from '@shared/library/legacy'
-import { unmerge } from '@shared/library/merge'
-import { migrations } from '@shared/library/migrations/index'
-import { needs_upgrade, open_library } from '@shared/library/store'
-import { create_upserter } from '@shared/library/identity'
+import { legacy_steps } from '../src/shared/library/legacy_steps.ts'
+import { describe_upgrade, is_legacy } from '../src/shared/library/legacy.ts'
+import { unmerge } from '../src/shared/library/merge.ts'
+import { migrations } from '../src/shared/library/migrations/index.ts'
+import { needs_upgrade, open_library } from '../src/shared/library/store.ts'
+import { create_upserter } from '../src/shared/library/identity.ts'
 import { counts, HASH, legacy_library, legacy_schema, OLD_MERGE_SNAPSHOT } from './legacy.ts'
 import { fresh_db, type TestDb } from './sqlite.ts'
 

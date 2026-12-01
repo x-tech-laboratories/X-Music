@@ -3,7 +3,7 @@
 
 import { describe, expect, it, beforeEach } from 'vitest'
 import { library, results } from '../src/web/stores/library.ts'
-import type { TrackRow } from '@shared/ipc'
+import type { TrackRow } from '../src/shared/types.ts'
 
 const rows = (n: number): TrackRow[] =>
   Array.from({ length: n }, (_, i) => ({

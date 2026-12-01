@@ -8,12 +8,12 @@
 // track history records each merge as well, but only this journal holds the plays and playlist
 // places that an exact undo needs, all tracks at once.
 
-import { check_known_ids } from '@x-tech-laboratories/x-libs/api_spec'
-import { and, asc, count, desc, drizzle_of, eq, inArray, min, notInArray, sql } from '@x-tech-laboratories/x-libs/drizzle'
-import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { check_known_ids } from '@x-tech-laboratories/x-app/api_spec'
+import { and, asc, count, desc, drizzle_of, eq, inArray, min, notInArray, sql } from '@x-tech-laboratories/x-app/drizzle'
+import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import { BUILTIN_FIELDS, field, type FieldDescriptor } from '../fields.ts'
-import { album_name, changes, new_id, placeholders, run } from './database.ts'
+import { album_name, changes, new_id, placeholders, play_id, run } from './database.ts'
 import { albums, media as media_table, merge_journal, play_history, playlist_tracks, track_extras, track_values, tracks, values_ } from './schema.ts'
 import { intern_value, set_extra } from './values.ts'
 
@@ -496,7 +496,7 @@ export function unmerge(database: SqlDatabase, batch_id: string): UnmergeResult 
     for (const h of before.history) run(database, 'UPDATE OR IGNORE play_history SET track_id = ? WHERE id = ?', h.track_id, h.id)
 
     for (const h of before.historyDeleted) {
-      db.insert(play_history).values({ id: new_id(), track_id: h.track_id, at: h.at, kind: h.kind, position_ms: h.position_ms ?? null }).onConflictDoNothing().run()
+      db.insert(play_history).values({ id: play_id(h.track_id, h.at, h.kind), track_id: h.track_id, at: h.at, kind: h.kind, position_ms: h.position_ms ?? null }).onConflictDoNothing().run()
     }
 
     db.delete(playlist_tracks).where(inArray(playlist_tracks.track_id, ids)).run()

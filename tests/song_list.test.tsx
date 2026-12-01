@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // The song list on the X-Libs table: the whole library reachable, playing, keyboard selection, sorting and the filter chips.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { api_method_names, type TrackRow } from '@shared/ipc'
+import { api_method_names, type TrackRow } from '../src/shared/types.ts'
 import { browse, library, results } from '../src/web/stores/library.ts'
 import { player, player_status } from '../src/web/stores/player.ts'
 import { SongList } from '../src/web/widgets/SongList.tsx'

@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { has_live_library, open_live_copy } from './live.ts'
 
-import { MpvEngine, find_mpv } from '@x-tech-laboratories/x-libs/mpv'
-import { Player } from '@main/play/player'
+import { MpvEngine, find_mpv } from '@x-tech-laboratories/x-app/mpv'
+import { Player } from '../src/main/play/player.ts'
 
 const mpv = (await find_mpv(process.env.X_MUSIC_MPV)) ?? undefined
 

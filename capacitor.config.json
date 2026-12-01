@@ -1,0 +1,8 @@
+{
+  "appId": "com.xtechlaboratories.xmusic",
+  "appName": "X-Music",
+  "webDir": "out/android",
+  "android": {
+    "allowMixedContent": true
+  }
+}

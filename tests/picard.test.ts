@@ -2,10 +2,10 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { find_picard, tag_with_picard, type PicardLauncher, type PicardScans } from '@main/picard'
-import type { ScanReport } from '@shared/ipc'
-import { new_id } from '@shared/library/database'
-import { get_picard_settings, handoff_files, rescan_targets, set_picard_settings } from '@shared/library/picard'
+import { find_picard, tag_with_picard, type PicardLauncher, type PicardScans } from '../src/main/picard.ts'
+import type { ScanReport } from '../src/shared/types.ts'
+import { new_id } from '../src/shared/library/database.ts'
+import { get_picard_settings, handoff_files, rescan_targets, set_picard_settings } from '../src/shared/library/picard.ts'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

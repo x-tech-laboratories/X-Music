@@ -5,12 +5,12 @@
 // file (same path, or same audio content). Guessing that two *different* files are the same
 // recording is a separate, reviewable operation — see DESIGN-SPEC §9.2.
 
-import { and, drizzle_of, eq, isNotNull } from '@x-tech-laboratories/x-libs/drizzle'
-import type { SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { and, drizzle_of, eq, isNotNull } from '@x-tech-laboratories/x-app/drizzle'
+import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import { field } from '../fields.ts'
 import { album_key_name, album_match_key, compilation_key } from './albums.ts'
-import { new_id } from './database.ts'
+import { album_id_for, media_id_for, track_id_for } from './database.ts'
 import { albums, media, tracks } from './schema.ts'
 import { intern_value, set_extra, write_set } from './values.ts'
 
@@ -154,7 +154,7 @@ class Upserter {
     }
 
     db.insert(albums)
-      .values({ id: new_id(), match_key: key, name: t.album ?? null, year: t.year ?? null, mb_release_id: t.mb_release_id ?? null, is_compilation: key.startsWith('c') ? 1 : 0, added: now })
+      .values({ id: album_id_for(key), match_key: key, name: t.album ?? null, year: t.year ?? null, mb_release_id: t.mb_release_id ?? null, is_compilation: key.startsWith('c') ? 1 : 0, added: now })
       .onConflictDoNothing()
       .run()
     return this.album_by_key(key)!
@@ -219,7 +219,7 @@ class Upserter {
     }
 
     if (track_id === null) {
-      track_id = new_id()
+      track_id = track_id_for(candidate.uri, subtrack)
       db.insert(tracks)
         .values({
           id: track_id,
@@ -280,7 +280,7 @@ class Upserter {
     }
 
     if (media_id === null) {
-      media_id = new_id()
+      media_id = media_id_for(candidate.uri, subtrack)
       db.insert(media).values({ id: media_id, track_id, kind: 'file', subtrack_index: subtrack, added: now, ...file }).run()
     } else {
       db.update(media).set(file).where(eq(media.id, media_id)).run()

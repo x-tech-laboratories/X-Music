@@ -2,13 +2,13 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { asc, count, drizzle_of, eq, max } from '@x-tech-laboratories/x-libs/drizzle'
-import { leaf, type FilterNode } from '@x-tech-laboratories/x-libs/filter'
-import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { asc, count, drizzle_of, eq, max } from '@x-tech-laboratories/x-app/drizzle'
+import { leaf, type FilterNode } from '@x-tech-laboratories/x-app/filter'
+import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import { upgrade_definition } from '../filter_shapes.ts'
-import type { PlaylistEntry } from '../import/playlist_files.ts'
-import type { PlaylistRow } from '../ipc.ts'
+import type { PlaylistEntry } from '@x-tech-laboratories/x-app/playlist_files'
+import type { PlaylistRow } from '../types.ts'
 import { new_id } from './database.ts'
 import { get_player_track, list_playable_files } from './plays.ts'
 import { media, playlist_tracks, playlists } from './schema.ts'

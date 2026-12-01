@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The window's navigation: a sidebar row and a route per view, Settings in the sidebar's foot, and the library's page states.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { App } from '../src/web/App.tsx'

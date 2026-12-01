@@ -3,13 +3,13 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { asc, count, drizzle_of, eq, isNotNull, sum } from '@x-tech-laboratories/x-libs/drizzle'
-import { migrate_drizzle } from '@x-tech-laboratories/x-libs/drizzle'
-import { compile_filter, compile_group_by } from '@x-tech-laboratories/x-libs/filter_sql'
-import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { asc, count, drizzle_of, eq, isNotNull, sum } from '@x-tech-laboratories/x-app/drizzle'
+import { migrate_drizzle } from '@x-tech-laboratories/x-app/drizzle'
+import { compile_filter, compile_group_by } from '@x-tech-laboratories/x-app/filter_sql'
+import { in_transaction, type SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import { upgrade_definition } from '../filter_shapes.ts'
-import type { GroupRow, LibraryStats, QueryRequest, Root, TrackRow } from '../ipc.ts'
+import type { GroupRow, LibraryStats, QueryRequest, Root, TrackRow } from '../types.ts'
 import { group_sums, track_catalogue } from '../query/catalogue.ts'
 import { all_rows, first_row, new_id, run } from './database.ts'
 import { install_history, track_history } from './history.ts'
@@ -75,7 +75,7 @@ export function open_library(database: SqlDatabase): UpgradeReport | null {
 
 // ── Reading ──────────────────────────────────────────────────────────────────
 
-export function library_stats(database: SqlDatabase, path: string): LibraryStats {
+export function library_stats(database: SqlDatabase): LibraryStats {
   const db = drizzle_of(database)
   return {
     tracks: db.select({ total: count() }).from(tracks).get()!.total,
@@ -83,8 +83,7 @@ export function library_stats(database: SqlDatabase, path: string): LibraryStats
     albums: db.select({ total: count() }).from(albums).get()!.total,
     missing: db.select({ total: count() }).from(media).where(eq(media.present, 0)).get()!.total,
     total_ms: Number(db.select({ total: sum(tracks.length_ms) }).from(tracks).get()!.total ?? 0),
-    schema_version: schema_version(database),
-    path
+    schema_version: schema_version(database)
   }
 }
 

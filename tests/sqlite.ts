@@ -2,11 +2,11 @@
 
 import { DatabaseSync } from 'node:sqlite'
 
-import { field } from '@shared/fields'
-import { new_id } from '@shared/library/database'
-import { open_library } from '@shared/library/store'
-import { regexp_matches } from '@x-tech-laboratories/x-libs/filter_sql'
-import type { SqlValue } from '@x-tech-laboratories/x-libs/sql'
+import { field } from '../src/shared/fields.ts'
+import { new_id } from '../src/shared/library/database.ts'
+import { open_library } from '../src/shared/library/store.ts'
+import { regexp_matches } from '@x-tech-laboratories/x-app/filter_sql'
+import type { SqlValue } from '@x-tech-laboratories/x-app/sql'
 import type { Corpus } from './corpus.ts'
 
 export type TestDb = InstanceType<typeof DatabaseSync>

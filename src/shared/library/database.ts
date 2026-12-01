@@ -3,8 +3,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { sql } from '@x-tech-laboratories/x-libs/drizzle'
-import type { SqlDatabase, SqlValue } from '@x-tech-laboratories/x-libs/sql'
+import { derived_id } from '@x-tech-laboratories/x-app/derived_ids'
+import { sql } from '@x-tech-laboratories/x-app/drizzle'
+import type { SqlDatabase, SqlValue } from '@x-tech-laboratories/x-app/sql'
 
 import { albums, tracks } from './schema.ts'
 
@@ -14,6 +15,18 @@ import { albums, tracks } from './schema.ts'
 export function new_id(): string {
   return crypto.randomUUID()
 }
+
+// The ids of rows two devices may make at once, such as a genre or an album a scan meets on the desktop and on the
+// server before they sync: worked out from what the row is, so both make the same row.
+export { derived_id } from '@x-tech-laboratories/x-app/derived_ids'
+
+export const value_id = (field_id: number, value: string): string => derived_id('value', field_id, value)
+export const album_id_for = (match_key: string): string => derived_id('album', match_key)
+export const media_id_for = (uri: string, subtrack_index: number): string => derived_id('media', uri, subtrack_index)
+// A track a file brings in, named after that file, so two devices scanning it make the one track.
+export const track_id_for = (uri: string, subtrack_index: number): string => derived_id('track', uri, subtrack_index)
+export const play_id = (track_id: string, at: number, kind: number): string => derived_id('play', track_id, at, kind)
+export const artwork_id_for = (album_id: string | null, track_id: string): string => derived_id('artwork', album_id === null ? `track:${track_id}` : `album:${album_id}`)
 
 // ── Queries ──────────────────────────────────────────────────────────────────
 

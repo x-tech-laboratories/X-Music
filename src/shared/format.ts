@@ -6,9 +6,9 @@
 import {
   compile_format as compile_with, format_record as format_record_with, format_string as format_string_with,
   type FormatFunction, type FormatOptions, type FormatSource, type FormatValue
-} from '@x-tech-laboratories/x-libs/format_strings'
+} from '@x-tech-laboratories/x-app/format_strings'
 
-export { template_fields, type FormatSource, type FormatValue } from '@x-tech-laboratories/x-libs/format_strings'
+export { template_fields, type FormatSource, type FormatValue } from '@x-tech-laboratories/x-app/format_strings'
 
 // ── Music formats ────────────────────────────────────────────────────────────
 

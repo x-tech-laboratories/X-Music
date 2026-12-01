@@ -1,10 +1,10 @@
 import { describe, expect, it, beforeAll, afterAll } from 'vitest'
 
-import { and, leaf, not, or, select_ids, type FilterNode } from '@x-tech-laboratories/x-libs/filter'
-import { compile_filter, compile_group_by } from '@x-tech-laboratories/x-libs/filter_sql'
+import { and, leaf, not, or, select_ids, type FilterNode } from '@x-tech-laboratories/x-app/filter'
+import { compile_filter, compile_group_by } from '@x-tech-laboratories/x-app/filter_sql'
 
-import { group_sums, track_catalogue } from '@shared/query/catalogue'
-import { refresh_search } from '@shared/library/store'
+import { group_sums, track_catalogue } from '../src/shared/query/catalogue.ts'
+import { refresh_search } from '../src/shared/library/store.ts'
 import { make_corpus, FIXED_NOW, record_of, type Corpus } from './corpus.ts'
 import { fresh_db, load_corpus, run_query, type TestDb } from './sqlite.ts'
 

@@ -2,12 +2,12 @@
 // against a fake engine, so none of this depends on an audio backend being present.
 
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
-import { NullEngine } from '@x-tech-laboratories/x-libs/mpv'
-import { Player, counts_as_play, shuffle_order } from '@main/play/player'
+import { NullEngine } from '@x-tech-laboratories/x-app/mpv'
+import { Player, counts_as_play, shuffle_order } from '../src/main/play/player.ts'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { new_id } from '@shared/library/database'
+import { new_id } from '../src/shared/library/database.ts'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

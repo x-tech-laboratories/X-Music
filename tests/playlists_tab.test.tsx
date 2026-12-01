@@ -2,13 +2,13 @@
 // The Playlists tab and the playlist actions of the song list: opening a playlist as a chip, making, renaming, filling and
 // deleting playlists, and saving the view as a smart playlist.
 
-import '@x-tech-laboratories/x-libs/web/react/test_stubs'
+import '@x-tech-laboratories/x-app/web/react/test_stubs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { Dialogs } from '@x-tech-laboratories/x-libs/web/react/dialog'
-import { ContextMenus } from '@x-tech-laboratories/x-libs/web/react/menus'
-import { Toasts } from '@x-tech-laboratories/x-libs/web/react/toasts'
-import type { PlaylistRow, TrackRow } from '@shared/ipc'
+import { Dialogs } from '@x-tech-laboratories/x-app/web/react/dialog'
+import { ContextMenus } from '@x-tech-laboratories/x-app/web/react/menus'
+import { Toasts } from '@x-tech-laboratories/x-app/web/react/toasts'
+import type { PlaylistRow, TrackRow } from '../src/shared/types.ts'
 import { browse, chips_of, library, playlists, results } from '../src/web/stores/library.ts'
 import { PlaylistsTab } from '../src/web/widgets/Playlists.tsx'
 import { SongList } from '../src/web/widgets/SongList.tsx'

@@ -6,7 +6,7 @@ import { existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { resolve_artwork } from '@main/library/artwork'
+import { resolve_artwork } from '../src/main/library/artwork.ts'
 import { has_live_library, open_live_copy } from './live.ts'
 
 describe.runIf(has_live_library())('artwork against the real library', () => {

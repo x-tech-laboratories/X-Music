@@ -4,18 +4,18 @@
 // and the answer is recorded either way, including "nothing found", so a coverless track is not
 // searched again on every play.
 
-import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 import { parseFile } from 'music-metadata'
 
-import type { SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import type { SqlDatabase } from '@x-tech-laboratories/x-app/sql'
+import { put_file, type SyncFileStore } from '@x-tech-laboratories/x-app/sync_files'
 
 import {
   album_of, lookup_artwork, no_artwork, present_file_paths, record_artwork, type Artwork
-} from '@shared/library/covers'
+} from '../shared/library/covers.ts'
 
-export { forget_misses, lookup_artwork, type ArtSource, type Artwork } from '@shared/library/covers'
+export { forget_misses, lookup_artwork, type ArtSource, type Artwork } from '../shared/library/covers.ts'
 
 // Filenames worth trying, most specific first. Matching is case-insensitive and extension-agnostic, because these conventions are followed loosely in the wild.
 const FOLDER_NAMES = [
@@ -55,15 +55,6 @@ export function image_size(buf: Buffer): { width: number; height: number } | nul
   }
 
   return null
-}
-
-const extension_for = (mime: string | undefined, fallback = '.jpg'): string => {
-  if (!mime) return fallback
-  if (mime.includes('png')) return '.png'
-  if (mime.includes('webp')) return '.webp'
-  if (mime.includes('gif')) return '.gif'
-  if (mime.includes('bmp')) return '.bmp'
-  return '.jpg'
 }
 
 // Looks beside the file for a conventional cover image.
@@ -106,76 +97,13 @@ export async function read_embedded(media_path: string): Promise<{ data: Buffer;
   }
 }
 
-// Sizes generated on demand. A request is served by the smallest one that is large enough.
-export const THUMBNAIL_SIZES = [64, 128, 256, 512] as const
-export type ThumbnailSize = (typeof THUMBNAIL_SIZES)[number]
-
-// Resizes an encoded image, returning encoded bytes. Injected so this module stays testable.
-export type Resizer = (data: Buffer, size: number) => Buffer | null
-
-export interface ArtworkOptions {
-  cache_dir: string
-  resize?: Resizer
-}
-
-export const size_for = (requested: number): ThumbnailSize =>
-  THUMBNAIL_SIZES.find((s) => s >= requested) ?? THUMBNAIL_SIZES[THUMBNAIL_SIZES.length - 1]!
-
-const cache_file = (cache_dir: string, hash: string, ext: string): string =>
-  join(cache_dir, hash.slice(0, 2), `${hash}${ext}`)
-
-function store(cache_dir: string, data: Buffer, mime: string | undefined): {
-  path: string; hash: string; size: { width: number; height: number } | null
-} {
-  const hash = createHash('sha256').update(data).digest('hex')
-  const path = cache_file(cache_dir, hash, extension_for(mime, extname(mime ?? '') || '.jpg'))
-
-  if (!existsSync(path)) {
-    mkdirSync(dirname(path), { recursive: true })
-    writeFileSync(path, data)
-  }
-
-  return { path, hash, size: image_size(data) }
-}
-
-const thumb_path = (cache_dir: string, hash: string, size: number): string =>
-  join(cache_dir, 'thumbs', hash.slice(0, 2), `${hash}-${size}.png`)
-
-// A cached thumbnail at the given size, generated on first request. Returns the original when the source is already no larger than what was asked for, because upscaling a small cover wastes space and looks worse than letting the layout scale it.
-export function thumbnail(
-  opts: ArtworkOptions,
-  art: Artwork,
-  requested: number
-): string | null {
-  if (!art.path || !art.hash) return null
-
-  const size = size_for(requested)
-  const longest = Math.max(art.width ?? 0, art.height ?? 0)
-  if (longest > 0 && longest <= size) return art.path
-
-  const target = thumb_path(opts.cache_dir, art.hash, size)
-  if (existsSync(target)) return target
-  if (!opts.resize) return art.path
-
-  try {
-    const resized = opts.resize(readFileSync(art.path), size)
-    if (!resized) return art.path
-
-    mkdirSync(dirname(target), { recursive: true })
-    writeFileSync(target, resized)
-    return target
-  } catch {
-    // A thumbnail that cannot be made is not worth failing over; serve the original.
-    return art.path
-  }
+// Keeps an image with the library's synced files, under the sha256 of its bytes, so every device shows it.
+async function keep(store: SyncFileStore, data: Uint8Array): Promise<{ hash: string; size: { width: number; height: number } | null }> {
+  return { hash: await put_file(store, data), size: image_size(Buffer.from(data)) }
 }
 
 // Finds art for a track and records the outcome. Embedded images win over a folder image, because a file that carries its own cover is more specific than a picture shared by a directory.
-export async function resolve_artwork(
-  database: SqlDatabase,
-  track_id: string,
-  opts: ArtworkOptions
-): Promise<Artwork> {
+export async function resolve_artwork(database: SqlDatabase, track_id: string, store: SyncFileStore): Promise<Artwork> {
   const existing = lookup_artwork(database, track_id)
   // A recorded miss stands until something changes; re-searching every play would be wasteful.
   if (existing) return existing
@@ -185,13 +113,15 @@ export async function resolve_artwork(
 
   const paths = present_file_paths(database, track_id)
   let found: Artwork = no_artwork
+  let bytes: number | null = null
 
   for (const path of paths) {
     const embedded = await read_embedded(path)
     if (embedded) {
-      const stored = store(opts.cache_dir, embedded.data, embedded.mime)
+      const stored = await keep(store, embedded.data)
+      bytes = embedded.data.byteLength
       found = {
-        source: 'embedded', path: stored.path, origin: path,
+        source: 'embedded', path: null, origin: path,
         width: stored.size?.width ?? null, height: stored.size?.height ?? null, hash: stored.hash
       }
       break
@@ -204,9 +134,10 @@ export async function resolve_artwork(
       if (!image) continue
       try {
         const data = readFileSync(image)
-        const stored = store(opts.cache_dir, data, extname(image).slice(1))
+        const stored = await keep(store, data)
+        bytes = data.byteLength
         found = {
-          source: 'folder', path: stored.path, origin: image,
+          source: 'folder', path: null, origin: image,
           width: stored.size?.width ?? null, height: stored.size?.height ?? null, hash: stored.hash
         }
         break
@@ -216,15 +147,8 @@ export async function resolve_artwork(
     }
   }
 
-  record_artwork(database, track_id, track.album_id, found, found.path ? read_file_size(found.path) : null, Date.now())
+  record_artwork(database, track_id, track.album_id, found, bytes, Date.now())
 
   return found
 }
 
-function read_file_size(path: string): number | null {
-  try {
-    return readFileSync(path).byteLength
-  } catch {
-    return null
-  }
-}

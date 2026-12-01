@@ -4,7 +4,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { in_transaction, migrate, type SqlDatabase } from '@x-tech-laboratories/x-libs/sql'
+import { in_transaction, migrate, type SqlDatabase } from '@x-tech-laboratories/x-app/sql'
 
 import { all_rows, first_row, new_id, run } from './database.ts'
 import { legacy_steps } from './legacy_steps.ts'

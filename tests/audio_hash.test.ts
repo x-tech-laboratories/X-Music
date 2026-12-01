@@ -6,7 +6,7 @@ import { mkdtemp, rm, writeFile, rename } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { hash_audio } from '@main/library/audio_hash'
+import { hash_audio } from '../src/main/library/audio_hash.ts'
 
 let dir: string
 

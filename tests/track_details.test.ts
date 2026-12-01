@@ -1,10 +1,10 @@
 // Everything known about one track: its fields, its files best first with their tags, its plays and the merges it took in.
 
 import { describe, expect, it } from 'vitest'
-import { field } from '@shared/fields'
-import { new_id } from '@shared/library/database'
-import { track_details } from '@shared/library/details'
-import { merge_tracks } from '@shared/library/merge'
+import { field } from '../src/shared/fields.ts'
+import { new_id } from '../src/shared/library/database.ts'
+import { track_details } from '../src/shared/library/details.ts'
+import { merge_tracks } from '../src/shared/library/merge.ts'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 
 function add_media(db: TestDb, track_id: string, uri: string, present: number, quality_rank: number): string {

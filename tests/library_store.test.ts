@@ -5,14 +5,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { posix } from 'node:path'
 import fc from 'fast-check'
 
-import { clear_library_backed_up } from '@main/backups'
-import { folder_of } from '@shared/library/albums'
-import { join_path } from '@shared/import/gmb_import'
-import { record_history } from '@shared/library/history'
-import { create_upserter } from '@shared/library/identity'
+import { clear_library_backed_up } from '../src/main/backups.ts'
+import { folder_of } from '../src/shared/library/albums.ts'
+import { join_path } from '../src/shared/import/gmb_import.ts'
+import { record_history } from '../src/shared/library/history.ts'
+import { create_upserter } from '../src/shared/library/identity.ts'
 import {
   add_root, enabled_root_paths, library_stats, list_roots, mark_roots_scanned, remove_root
-} from '@shared/library/store'
+} from '../src/shared/library/store.ts'
 import { fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb

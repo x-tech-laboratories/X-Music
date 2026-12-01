@@ -1,18 +1,18 @@
 // gmb's VBplayer: indicator row, transport, the three text lines, and the time bar.
 
 import type { ChangeEvent, CSSProperties } from 'react'
-import { Badge } from '@x-tech-laboratories/x-libs/web/react/badges'
-import { use_store } from '@x-tech-laboratories/x-libs/web/react/store'
-import { format_clock } from '@x-tech-laboratories/x-libs/durations'
-import { cx } from '@x-tech-laboratories/x-libs/web/dom'
+import { Badge } from '@x-tech-laboratories/x-app/web/react/badges'
+import { use_store } from '@x-tech-laboratories/x-app/web/react/store'
+import { format_clock } from '@x-tech-laboratories/x-app/durations'
+import { cx } from '@x-tech-laboratories/x-app/web/dom'
 import {
   Icon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, RepeatIcon, RepeatOneIcon, ShuffleIcon, StopIcon
-} from '@x-tech-laboratories/x-libs/web/react/icons'
-import { Rating } from '@x-tech-laboratories/x-libs/web/react/rating'
-import { describe_keys } from '@x-tech-laboratories/x-libs/web/react/shortcuts'
-import { VolumeButton } from '@x-tech-laboratories/x-libs/web/react/volume'
-import type { RepeatMode } from '@shared/ipc'
-import { rating_to_stars, stars_to_rating } from '@shared/fields'
+} from '@x-tech-laboratories/x-app/web/react/icons'
+import { Rating } from '@x-tech-laboratories/x-app/web/react/rating'
+import { describe_keys } from '@x-tech-laboratories/x-app/web/react/shortcuts'
+import { VolumeButton } from '@x-tech-laboratories/x-app/web/react/volume'
+import type { RepeatMode } from '../../shared/types.ts'
+import { rating_to_stars, stars_to_rating } from '../../shared/fields.ts'
 import { library } from '../stores/library.ts'
 import { player, player_position, player_status } from '../stores/player.ts'
 import { TrackCover } from './Cover.tsx'
