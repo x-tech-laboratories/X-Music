@@ -1,12 +1,12 @@
 # X-Music — Design Specification
 
-**Status:** v0.3 · skeleton implemented · see README.md for what runs today
-**One line:** a desktop music player with gmusicbrowser's data model and power, drawn with the X-Libs
-widgets and styled by Halon, in a window the user can rearrange.
+**Status:** v0.3 · skeleton implemented · see architecture.md for what runs today and roadmap.md for what is unfinished
+**One line:** a music player with gmusicbrowser's data model and power, on the desktop and from your own
+server, drawn with the X-App widgets and styled by Halon, in a window the user can rearrange.
 
 X-Music is an X-Tech application. The [Application Standard](https://x-tech-laboratories.github.io/standards/application/)
 and the [Design Guidelines](https://x-tech-laboratories.github.io/standards/design/) decide how it is built: its
-stack, its shared code in X-Libs and Halon, its settings, history, backups, API and tests. This spec says what
+stack, its shared code in X-App and Halon, its settings, history, backups, API and tests. This spec says what
 X-Music does and why; where it and the standards disagree, the standards win, and the spec is corrected.
 
 ---
@@ -24,17 +24,16 @@ X-Music keeps the model and replaces the substrate:
 |---|---|
 | Perl + GTK2 | TypeScript on Electron, with a React page (§2) |
 | In-memory Perl column store | SQLite as the source of truth, with no in-memory index at the 50k target (§3.5.3) |
-| `.layout` DSL, GTK widgets | The X-Libs widgets, arranged through X-Libs' plugin slots and settings (§5) |
+| `.layout` DSL, GTK widgets | The X-App widgets, arranged through X-App's plugin slots and settings (§5) |
 | GTK theme + per-widget hacks | Halon, the X-apps' shared theme, with its light, dark and density choices (§5.4) |
 | Field defs hardcoded in `gmusicbrowser_songs.pm` | Field defs as data, user fields first-class |
 | Filter strings (`rating:>:60`) | Filter AST (JSON), compiles to SQL *and* to a native predicate |
 
 ### 1.1 Non-goals for v1
 
-- Not a streaming client. Local files (and network mounts) only. Streaming is a plugin surface later.
-- Not a mobile or web app. X-Music is desktop-only, a deviation from the standard written in the
-  README: it plays through mpv on the computer it runs on and reads the music files from that
-  computer's disks.
+- Not a client of streaming services. X-Music plays your own files: on the desktop from its own disks,
+  and in a browser or on a phone from your own server, which streams the files in its music folders.
+  Services such as internet radio are a plugin surface later.
 - Not a DJ tool, not a tag *database* (MusicBrainz Picard's job) — X-Music writes tags well but does
   not try to out-Picard Picard on acoustic fingerprinting.
 
@@ -52,38 +51,24 @@ X-Music keeps the model and replaces the substrate:
 
 ## 2. Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│  Renderer (Chromium)  —  TypeScript · React · Vite                  │
-│  Deliberately thin: it maps state to pixels and nothing else.       │
-│                                                                     │
-│  ┌───────────────┐  ┌──────────────┐  ┌────────────────────────┐    │
-│  │ Views on the  │  │ X-Libs       │  │ Halon tokens and       │    │
-│  │ X-Libs Shell  │  │ stores       │  │ widget styles          │    │
-│  └───────────────┘  └──────────────┘  └────────────────────────┘    │
-└──────────────────────────────┬──────────────────────────────────────┘
-              contextBridge IPC, typed by src/shared/ipc.ts
-┌──────────────────────────────┴──────────────────────────────────────┐
-│  src/shared/  —  imported by BOTH sides, framework-free, no DOM     │
-│                                                                     │
-│  field descriptors · filter AST · format strings · view state       │
-│  filter stack · IPC types · api_spec · the library store            │
-└──────────────────────────────┬──────────────────────────────────────┘
-┌──────────────────────────────┴──────────────────────────────────────┐
-│  Main process (Node)                                                │
-│                                                                     │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐   │
-│  │ Library  │ │ Query    │ │ Tag I/O  │ │ Playback │ │ Services │   │
-│  │ scanner  │ │ AST→SQL  │ │ TagIO    │ │ Engine   │ │ local    │   │
-│  │ hashing  │ │ AST→pred │ │ iface    │ │ iface    │ │ MCP,     │   │
-│  │ artwork  │ │          │ │ (planned)│ │ (mpv)    │ │ backups  │   │
-│  └────┬─────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘ └──────────┘   │
-│       └────────────┴────────────┴────────────┘                      │
-│  SQLite (WAL) + FTS5 through node:sqlite, store in src/shared       │
-│                                                                     │
-│  Scanning and hashing run on the main thread in batches (§9.1)      │
-└─────────────────────────────────────────────────────────────────────┘
-```
+X-Music runs on X-App's base app, as every X-app does: `src/app.ts` is its `define_app`, and the base runs
+it as a web server, a desktop app with its own daemon, and an Android app. `docs/architecture.md` has the
+drawing of the hosts and how the library, the covers and the music files move between them.
+
+- **The desktop app.** Electron's main process is X-App's `run_desktop`: the window, dialogs and the
+  tray. Its daemon (`run_daemon`) keeps the library, syncs it, scans this computer's music folders, keeps
+  the covers, opens Picard and plays through mpv.
+- **The server.** `run_server` keeps a synced copy of the library, scans the server's own music folders
+  and streams their files to a browser or a phone.
+- **The page.** One React page on X-App's `render_app` for all of them, deliberately thin (§2.4). It
+  drives the daemon's mpv on the desktop, and plays in its own `<audio>` element elsewhere.
+- **`src/shared/`** holds the library store, the query engine, the field descriptors and the format
+  strings. The server, the daemon and the page all import it, so it has no DOM and nothing from `node:`.
+- **`src/services/`** holds what only a host with the files can do: scanning and hashing, artwork,
+  the player on mpv, and Picard. The page reaches it through the app's host tables.
+
+SQLite (WAL) and FTS5 through `node:sqlite` hold the library on every host. Scanning and hashing run on
+the host's main thread in batches (§9.1).
 
 ### 2.1 Shell: Electron
 
@@ -106,10 +91,10 @@ benefit), pure web/PWA (no tag writing, no gapless, no filesystem watch).
 ### 2.2 Renderer: TypeScript + React + Vite
 
 React 19, as the X-Tech Application Standard sets for every app, so X-Music shares its widgets with
-the other X-apps. The page lives in `src/web` and is drawn with the X-Libs widgets: the `Shell`, the
+the other X-apps. The page lives in `src/web` and is drawn with the X-App widgets: the `Shell`, the
 `DataTable`, `FacetPane`, splits, dialogs, `PageView` and `SettingsPage`.
 
-Shared state is a small module per concern built on the X-Libs stores, as the standard asks (no
+Shared state is a small module per concern built on the X-App stores, as the standard asks (no
 classes for UI): `src/web/stores/library.ts` and `src/web/stores/player.ts` hold their values in
 `create_store` and `create_watch`, and a component reads one through `use_store` or `use_watch`, so
 only the components that read a store re-render when it changes. That keeps the two hot paths — the
@@ -117,7 +102,7 @@ song list and the playback position tick — from re-rendering the tree above th
 store of its own, which only the time bar reads, coalesced to a steady pace.
 
 The look comes from Halon (§5.4). `src/web/app.css` and the few `*.module.css` files beside the
-widgets hold layout only and use Halon's tokens, never raw colours, and never restyle an X-Libs
+widgets hold layout only and use Halon's tokens, never raw colours, and never restyle an X-App
 widget. Element selectors are not scoped by CSS Modules, so those stylesheets select on classes only.
 
 **This choice is deliberately made cheap to reverse.** See §2.4: everything that is expensive to
@@ -125,60 +110,36 @@ rewrite lives outside the renderer.
 
 ### 2.3 Process model
 
-Two execution contexts, with mpv as a third process beside them:
+On the desktop, three processes: the window's main process, the daemon, and mpv beside it.
 
-- **Main** — library, query engine, scanning and hashing, playback supervision, backups and the
-  local MCP server. Owns the SQLite connection; nothing else may open the database.
+- **Daemon** — the library, query engine, scanning and hashing, playback supervision, sync, backups
+  and the local MCP server. It owns the SQLite connection; nothing else opens the database.
+- **Main** — the window, the native dialogs and the tray, a portal onto the daemon.
 - **Renderer** — presentation. No Node integration, `contextIsolation` on, and a strict CSP.
 
-Scanning and hashing run on the main thread, a batch of files at a time with one transaction per
-batch, which keeps the window answering at the §12 target. A blocked main thread stalls playback
-*control* and the UI together, so moving the scan, hashing and a future ReplayGain analysis into a
-worker thread is planned for very large first scans (§9.1); it is not built.
+On the server, `run_server` does the daemon's work for every browser and phone signed in to it.
 
-IPC is `contextBridge` over the contract in `src/shared/ipc.ts`, built by the X-Libs `define_bridge` and
-`define_events` from one method table. Because both sides import the same
-module, the boundary is typechecked end to end with no codegen step. The calls are named in
-snake_case by the standard's rule: a call that only reads starts with `list_` or `get_`
-(`list_tracks`, `get_track`), and every other call changes something (`merge_tracks`, `scan_folders`).
-The page reaches them as `window.xMusic` (the library and the player), `window.xMusicPage` (dialogs,
-the file manager and cover images, for the window alone), `window.xMusicHistory`,
-`window.xMusicBackups`, `window.xMusicLog` and `window.xMusicMcp`, and hears the main process's events
-through `window.xMusicEvents`. Field names on the wire are snake_case too (`total_ms`, `batch_id`,
-`position_ms`).
+Scanning and hashing run on the host's main thread, a batch of files at a time with one transaction per
+batch, which keeps the page answering at the §12 target. Moving the scan, hashing and a future
+ReplayGain analysis into a worker thread is planned for very large first scans (§9.1); it is not built.
 
-**One hazard is worth writing down, because it cost a wrong fix.** `contextBridge` clones
-arguments as they cross from the page's world into the preload's isolated world — a clone that
-happens *before* any preload code runs. So an argument that structured clone rejects, such as a
-Proxy, fails with "An object could not be cloned" no matter what the preload does; the flattening
-has to happen in the renderer. Every call therefore goes through `src/web/lib/ipc.ts`
-rather than touching `window.xMusic` directly.
-
-The symptom is easy to misread: the handler never runs, so nothing appears in the main process log,
-which looks like a return-value problem rather than an argument one.
+The page's calls are X-App's: the library's calls are described once in `src/shared/api.ts`, and the
+base sends them to the daemon over its socket, to the server over HTTP, or straight to the store on a
+phone. The host tables (`library_files`, `player`, `picard`) are the calls only a host with the files or
+programs answers. The calls are named in snake_case by the standard's rule: a call that only reads starts
+with `list_` or `get_` (`list_tracks`, `get_track`), and every other call changes something
+(`merge_tracks`, `scan_folders`). Field names on the wire are snake_case too (`total_ms`, `batch_id`,
+`position_ms`). Every call from the page goes through `src/web/lib/ipc.ts`, which picks the table it
+belongs to.
 
 ### 2.3.1 Logging
 
-Levels are `critical`, `error`, `warn`, `info` and `debug`, configured by `X_MUSIC_LOG` — either a
-bare level, or per-scope entries such as `warn,play:debug` so one area can be made noisy while the
-rest stays quiet. `X_MUSIC_LOG_FILE` additionally appends to a file.
-
-Two decisions worth recording:
-
-- **Renderer records travel to the main process** and join the same stream, in order, under one
-  configuration. A renderer-only console is invisible from a terminal, and that is precisely what
-  turned several UI bugs into guesswork; uncaught errors and unhandled rejections are forwarded
-  automatically.
-- **The level is read through a function, not captured.** The renderer learns its level from the
-  main process *after* module load, so a logger created at import time would otherwise be stuck at
-  the default forever — which is exactly the bug that made the first version silently drop every
-  renderer debug line.
-
-Both sides are X-Libs: `create_main_log` (`electron/log`) in the main process and `create_page_log`
-(`web/page_log`) in the page, joined by the `window.xMusicLog` bridge, so the page's records arrive
-under `page.<scope>`. The parsing lives in the X-Libs `log` module, apart from any transport, because
-the behaviour worth testing is what a malformed specification does: it falls back rather than
-silencing logging, and one bad entry does not discard the rest.
+Levels are `critical`, `error`, `warn`, `info` and `debug`, configured by `X_MUSIC_LOG`: either a bare
+level, or per-scope entries such as `warn,play:debug`, so one area can be made noisy while the rest stays
+quiet. The hosts write to stderr, which the desktop daemon's `daemon.log` and the server's journal keep;
+the page writes to the console under `page.<scope>`. The parsing lives in X-App's `log` module, apart from
+any transport, because the behaviour worth testing is what a malformed specification does: it falls back
+rather than silencing logging, and one bad entry does not discard the rest.
 
 ### 2.4 The UI-agnostic boundary
 
@@ -186,28 +147,28 @@ The single most valuable structural decision in the codebase: **anything expensi
 outside the renderer.**
 
 `src/shared/` is plain TypeScript with no framework primitives, no reactivity library, and no DOM
-access. The filter AST, its SQL compiler, its in-memory predicate and the filter stack are X-Libs `filter` and
+access. The filter AST, its SQL compiler, its in-memory predicate and the filter stack are X-App `filter` and
 `filter_sql`. It holds:
 
 | Module | What it owns |
 |---|---|
 | `fields.ts` | Field descriptors: storage, filter operators, tag mappings, stable numeric ids |
-| `filter_shapes.ts` | Filters and sorts saved in earlier shapes, read into the shapes of X-Libs `filter` |
-| `format.ts` | The format strings (§5.5) — labels, tray text, the file renamer — on X-Libs `format_strings`, with a stars format |
+| `filter_shapes.ts` | Filters and sorts saved in earlier shapes, read into the shapes of X-App `filter` |
+| `format.ts` | The format strings (§5.5) — labels, tray text, the file renamer — on X-App `format_strings`, with a stars format |
 | `viewstate.ts` | Checking remembered browse state against the field catalogue (§5.3.1) |
-| `ipc.ts` | The IPC contract |
-| `api.ts` | Every call described once in an X-Libs `api_spec`, for the local MCP server (§10) |
+| `types.ts` | The shapes the calls and the player's events carry |
+| `api.ts` | Every call described once in an X-App `api_spec`: the library's, and the host tables' (§10) |
 | `library/` | The store: Drizzle schema, migrations, identity, albums, merge, duplicates, history |
-| `query/` | `catalogue.ts`: the tracks as an X-Libs filter catalogue, with X-Music's `matches` and `in_playlist` operators |
+| `query/` | `catalogue.ts`: the tracks as an X-App filter catalogue, with X-Music's `matches` and `in_playlist` operators |
 | `import/` | Reading and importing gmusicbrowser's `gmbrc` |
 
 Anchored range selection, multi-key sort with shift-click semantics and the arithmetic deciding
 which rows a viewport needs are framework-neutral logic every list widget shares, and every X-app
-too, so they live in X-Libs (`web/selection`, `web/tables`, `web/virtual`) beside the table, split
+too, so they live in X-App (`web/selection`, `web/tables`, `web/virtual`) beside the table, split
 panes, prefs and logging. The filter stack that collapses to an AST is X-Music's own and stays in
 `shared/`. Either way a framework change, or a second front end, re-does the hours, not the days.
 
-The renderer is therefore expected to stay small: views built from the X-Libs widgets, thin stores
+The renderer is therefore expected to stay small: views built from the X-App widgets, thin stores
 over the IPC calls and `shared/` modules, and layout CSS.
 
 ## 3. Data model
@@ -444,9 +405,9 @@ media at all, because the track INSERT had no conflict clause while the media IN
 
 The store follows the X-Tech Application Standard: the tables are a Drizzle schema in
 `src/shared/library/schema.ts`, `drizzle-kit generate` writes each change as a migration under
-`src/shared/library/migrations/` (`npm run db:generate`, which also bundles them), and X-Libs'
-`migrate_drizzle` runs them under the owner `library` on X-Libs' `SqlDatabase`, which the main
-process meets with Node's `node:sqlite`. Queries go through Drizzle (`drizzle_of`), as the standard asks;
+`src/shared/library/migrations/` (`npm run db:generate`, which also bundles them), and X-App's
+`migrate_drizzle` runs them under the owner `library` on X-App's `SqlDatabase`, which the daemon
+and the server meet with Node's `node:sqlite`. Queries go through Drizzle (`drizzle_of`), as the standard asks;
 raw SQL is kept only where Drizzle cannot express it — the SQL the filter compiler writes, full-text
 search, PRAGMAs and the one-time conversion of older libraries — each with a comment saying why.
 
@@ -496,7 +457,7 @@ never means `ALTER TABLE` on a huge table), `media_tags` (raw per-source tags, s
 one track can disagree without the disagreement being lost), `tracks_fts` (FTS5 keyed by the
 track's id, in a hand-written migration since Drizzle has no virtual tables), `play_history`,
 `tag_writes` (the undo journal), `playlists`, `roots`, `settings`, `merge_journal` (§9.4.3) and
-`artwork` (§7.3). X-Libs' history adds `track_versions` (§9.4.6).
+`artwork` (§7.3). X-App's history adds `track_versions` (§9.4.6).
 
 Settings: `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`. Drizzle cannot declare
 `STRICT` tables, so column types are kept by the typed schema, and every text key carries a
@@ -508,7 +469,7 @@ steps it missed (kept word for word in `legacy_steps.ts`), then `legacy.ts` conv
 transaction: each old table steps aside, the Drizzle tables are made, every row gets a new UUID,
 every reference follows it, the merge journal's snapshots are rewritten so earlier merges can still
 be undone, and the conversion refuses to finish if any table would come out with fewer rows. The
-main process backs the library up through X-Libs' `sqlite_backups` before any schema upgrade, so the
+base app backs the library up through X-App's `sqlite_backups` before any schema upgrade, so the
 library as it was is kept beside it under `backups/`.
 
 ### 3.5.2 Field storage kinds
@@ -540,7 +501,7 @@ a synchronization surface, a memory footprint, a class of bugs where the two rep
 disagree, and a worker protocol to maintain.
 
 **Build one when, and only when**, a real library misses a §12 budget. The trigger is a measurement,
-not a hunch. The work is scoped and the seam already exists: X-Libs `filter` evaluates a filter
+not a hunch. The work is scoped and the seam already exists: X-App `filter` evaluates a filter
 against records held in memory, and is tested against its SQL, so an index would supply data to an
 evaluator that is already written.
 
@@ -607,7 +568,7 @@ The same AST compiles to:
 
 1. **Parameterized SQL** — the primary path. Every list, pane, count and saved playlist is answered
    by SQLite, which at the §12 target is fast enough that nothing else is needed.
-2. **A native predicate** (X-Libs `filter`'s `evaluate`) — answers *"does this one track match this filter?"*
+2. **A native predicate** (X-App `filter`'s `evaluate`) — answers *"does this one track match this filter?"*
    without a database round trip.
 
 The second target is not a performance shortcut any more; dropping the 250k target removed that
@@ -653,7 +614,7 @@ A smart playlist = filter AST + sort spec + optional limit + refresh policy.
 
 ### 4.3.1 Multi-key sort, and sorting as a way to build a playlist
 
-**The mechanism exists today.** The library store holds an ordered list of sort keys; the X-Libs
+**The mechanism exists today.** The library store holds an ordered list of sort keys; the X-App
 table's headers append one on shift-click rather than replacing it, flip it on a second click and
 drop it on a third, and show each key's position in the order. `compile_filter` emits every key into the `ORDER BY`, with NULLs last in both
 directions. Sorting by album, then disc, then track is the default view.
@@ -736,7 +697,7 @@ bpm:120..130 rating:>=4      → implicit AND
 Parse errors never block: the bar shows what it understood as removable chips, and unparseable text
 degrades to a plain FTS term.
 
-**Status: implemented** on X-Libs `filter_query`, with X-Music's fields in `src/shared/query/search.ts`.
+**Status: implemented** on X-App `filter_query`, with X-Music's fields in `src/shared/query/search.ts`.
 Every filterable field answers to its id, its name and short names (`played`, `plays`, `label`,
 `len`); lengths take `4:05`, `4m` or seconds. Plain words go to the full-text index as a quoted
 phrase whose last word matches as a prefix, so `beat` finds Beatles. Set fields match exactly, so the
@@ -762,26 +723,26 @@ changed, without recompiling anything.
 
 **How it is built is set by the Application Standard, and it is a direction, not yet built.** An
 X-app does not write its own layout format, widget registry, plugin manager or settings store, so
-X-Music's arrangement is built on X-Libs, and what X-Libs lacks for it is added to X-Libs first, where
+X-Music's arrangement is built on X-App, and what X-App lacks for it is added to X-App first, where
 every X-app gains it:
 
 - **The places a widget can go are plugin slots.** X-Music names its widgets once, in its shared
-  types, as the `slots` of the X-Libs plugin host (`plugins`, drawn with `PluginSlot` from
+  types, as the `slots` of the X-App plugin host (`plugins`, drawn with `PluginSlot` from
   `web/react/plugins`). X-Music's own widgets are bundled plugins added with `host.add`, so a widget
   a folder plugin brings is placed exactly like a built-in one, and one that throws is left out
   without taking the window down.
 - **The arrangement is a setting.** Which widget sits in which split or tab, the splits' sizes and the
-  open tabs are kept through X-Libs' settings and prefs and changed on the Settings page or in place,
+  open tabs are kept through X-App's settings and prefs and changed on the Settings page or in place,
   never in a layout file of X-Music's own. The tree of splits and tabs whose leaves are slots is a
-  feature any X-app could use, so it is written in X-Libs beside its split panes and tabs.
+  feature any X-app could use, so it is written in X-App beside its split panes and tabs.
 - **Key bindings are commands with default keys.** Every action is a command with an id and default
-  keys, bound with X-Libs' `use_shortcuts` and, for plugins, `use_plugin_shortcuts`. Rebinding a key
-  is a setting on the Settings page, written in X-Libs so every app's commands can be rebound the same
+  keys, bound with X-App's `use_shortcuts` and, for plugins, `use_plugin_shortcuts`. Rebinding a key
+  is a setting on the Settings page, written in X-App so every app's commands can be rebound the same
   way; X-Music keeps no keymap file of its own.
 
 ### 5.2 The window today, and the widgets it is meant to hold
 
-The window is drawn today by the X-Libs `Shell`, after gmusicbrowser's default layout, "Lists,
+The window is drawn today by the X-App `Shell`, after gmusicbrowser's default layout, "Lists,
 Library & Context":
 
 - **The sidebar** holds the views as rows — Library, Folders, Import, Duplicates and History — and
@@ -817,7 +778,7 @@ Three ways in, all changing the same setting:
    player and a full-screen now playing, and the user picks one and changes it from there.
 
 Sharing an arrangement with another person, which gmusicbrowser users did by passing `.layout` files
-around, waits for X-Libs to offer settings export; X-Music does not invent a file format for it.
+around, waits for X-App to offer settings export; X-Music does not invent a file format for it.
 
 ### 5.3.1 Remembered view settings
 
@@ -832,11 +793,11 @@ validates everything restored against the current field catalogue and drops what
 recognise, and restored filters are rebuilt **as visible chips** rather than applied invisibly — the
 user can see why the library is narrowed, and clear it.
 
-The parsing lives in the X-Libs `web/prefs` module, apart from any framework, because the interesting case
+The parsing lives in the X-App `web/prefs` module, apart from any framework, because the interesting case
 is not the happy path — it is a stored value that is corrupt, left over from an older version, or of
 the wrong shape. **A bad stored value must never break the view it belongs to**, so every read falls
 back to the default when the JSON is unparseable, fails its validator, or no longer matches the
-default's type. Storage being unavailable entirely is handled the same way. X-Libs'
+default's type. Storage being unavailable entirely is handled the same way. X-App's
 `tests/prefs.test.tsx` covers each of those cases.
 
 These are deliberately *not* in the library database. They are per-machine view state, not library
@@ -847,17 +808,17 @@ belong. Settings that describe the library, such as its watched roots, do live i
 
 X-Music is styled by Halon (`@x-tech-laboratories/halon`), like every X-app, and has no theming of
 its own: no token documents, no theme folders, no theme loader or editor. The page imports
-`halon-tokens.css` and `halon.css` once; the widgets X-Music draws come from X-Libs and take their
+`halon-tokens.css` and `halon.css` once; the widgets X-Music draws come from X-App and take their
 look from Halon, and `src/web/app.css` holds layout only, using Halon's tokens.
 
 The user chooses two things, both on Settings → Appearance and both remembered per machine:
 
-- **Theme** — System, Light or Dark, through the X-Libs `web/theme` choice, which the sidebar's foot
+- **Theme** — System, Light or Dark, through the X-App `web/theme` choice, which the sidebar's foot
   shows too. System follows the desktop's light or dark setting.
 - **Density** — Compact, Normal or Comfortable, Halon's three densities set with `data-density` on the
   page. They set the row heights of every list and table, the song list's included.
 
-The player's own looks — stars, the playing row, covers, the volume — are X-Libs widgets (`Rating`,
+The player's own looks — stars, the playing row, covers, the volume — are X-App widgets (`Rating`,
 `DataTable`, `Cover`, `VolumeButton`) drawn in Halon's styles, and the seek bar is a range input in
 Halon's `seek` style. A look X-Music needs that Halon does not
 have yet is added to Halon first, then used; X-Music does not restyle a widget. Colours follow the
@@ -954,7 +915,7 @@ files?", "which copy plays?", "is this one track or two?", "did my rating surviv
 this one view. It is also read-only, so it carries none of the risk of the tag editor.
 
 `src/shared/library/details.ts` gathers it (the `get_track` call); `src/web/widgets/SongProperties.tsx`
-renders it as a full-window X-Libs `PageView` reached from the song list (select one track, then
+renders it as a full-window X-App `PageView` reached from the song list (select one track, then
 Properties, or Alt+Enter).
 
 Four sections: **Overview** (the cover, metadata, identity, statistics, loudness, merge provenance),
@@ -976,7 +937,7 @@ Still to do: artist images (§7.3). The album's cover is shown on the Overview a
 Electron is one engine, current Chromium, so `:has()`, container queries, subgrid and
 `content-visibility` are all available without capability checks. X-Music's own stylesheets hold
 layout only (§5.4); scrollbars, row heights and the virtual rows of long lists come from Halon and the
-X-Libs `DataTable` and `FacetPane`.
+X-App `DataTable` and `FacetPane`.
 
 ---
 
@@ -1128,7 +1089,7 @@ touching every file you rate); when on, writes are deferred and coalesced.
 ### 8.0 What is implemented
 
 `src/main/play/` — a player that owns every decision, on the `PlaybackEngine`, `MpvEngine` and
-`NullEngine` of X-Libs `mpv`.
+`NullEngine` of X-App `mpv`.
 
 The split is the point: **`player.ts` knows nothing about audio.** Which of a track's media to use,
 when a play counts, how the queue drains against the standing list, what repeat and shuffle mean —
@@ -1217,11 +1178,11 @@ coverage differences are surfaced in the UI, not hidden.
 
 ### 8.3 Events
 
-The main process pushes typed events to the page through X-Libs `define_events`, heard as
-`window.xMusicEvents`: `player_status` (the state, the track and the queue), `player_position`
+The daemon pushes typed events to the page through the base app's events: `player_status` (the state, the track and the queue), `player_position`
 (throttled, interpolated in the UI to avoid a 60 Hz IPC firehose), `scan_progress`, `scan_files`
 (batched, one message per batch rather than per file), `scan_done`, and `changed` when the library
-was changed outside the window, through the MCP server. The renderer never polls.
+was changed elsewhere, such as by sync or through the MCP server. The renderer never polls. A page
+playing in its own `<audio>` element raises the same `player_status` and `player_position` itself.
 
 ---
 
@@ -1351,11 +1312,11 @@ actually ends up with as choices are made, so the outcome is never inferred.
 - *Only differences* hides the fields that already agree, which on a real merge is most of them.
 - Multi-value fields get a *Keep all* control in the Result column, because union is the default.
 
-The view is the X-Libs `PageView`, a full-window page over the app, as the song properties are. A
+The view is the X-App `PageView`, a full-window page over the app, as the song properties are. A
 full-page view once stranded a user with no obvious exit — but the problem was the missing exit, not
 the format, and `PageView` owns that: a persistent Close in the header and Escape, so no caller can
 forget. Settings is a view of its own at `#/settings`, the last row of the sidebar's foot, drawn with
-X-Libs' `SettingsPage`.
+X-App's `SettingsPage`.
 
 #### 9.4.2 The preview is the contract
 
@@ -1409,9 +1370,9 @@ undone with an Undo merge button, through `list_recent_merges` and `undo_merge`.
 
 #### 9.4.6 Track history
 
-Every change to a track is kept as a version through X-Libs' `create_history`
+Every change to a track is kept as a version through X-App's `create_history`
 (`src/shared/library/history.ts`): triggers on `tracks`, `track_values`, `track_extras` and `media`
-note each track a write touches, and the main process records a version after every call it answers
+note each track a write touches, and the base app records a version after every call it answers
 and after each counted play or skip. A version holds the track's columns, its set values and extras,
 and the ids of its files. A merge therefore shows as the survivor edited and each absorbed track
 deleted, and its undo as those tracks restored.
@@ -1423,12 +1384,11 @@ deleted, and its undo as those tracks restored.
   version names, which also undoes part of a merge; files it has gained since stay with it.
 - **The merge keeps its own journal.** History restores one track at a time and leaves the play log
   out, while an exact unmerge needs every track at once with its plays and playlist places.
-- Versions older than `history.keep_days` are pruned, each track keeping its newest. How long is a
-  setting, a year by default, under Settings → Data → History. The page reaches the history through
-  `window.xMusicHistory`: X-Libs' `history_methods` (`list_versions(track_id)`,
-  `list_recent_versions(limit)`, `restore_version(version_id)`) and X-Music's
-  `get_history_keep_days()`, `set_history_keep_days(days)` and `list_recent_merges(limit)`. The same
-  calls are MCP tools (§10).
+- Versions older than the base's `history_days` are pruned, each track keeping its newest. How long
+  is a setting, a year by default, under Settings → History; an older `history.keep_days` is taken
+  over once. The page reaches the history through the library's calls: `list_versions(track_id)`,
+  `list_recent_versions(limit)`, `restore_version(version_id)` and `list_recent_merges(limit)`. The
+  same calls are MCP tools (§10).
 - **The History page**, a row of the sidebar at `#/history`, lists the latest track changes and
   merges together, newest first, each version saying field by field what it changed. History on one of
   the page's rows, or the History button of a track's properties, opens that track's versions, and any
@@ -1473,31 +1433,30 @@ duplicate finder later only has to produce candidate id sets.
 - **MPRIS2** on Linux (full `TrackList` and `Playlists` interfaces, not just the minimum).
 - **SMTC** on Windows, **MPNowPlayingInfoCenter** on macOS.
 - Global media-key hotkeys, plus fully rebindable in-app key bindings: every action a command with
-  default keys, rebound on the Settings page through X-Libs (§5.1), with no keymap file of X-Music's
+  default keys, rebound on the Settings page through X-App (§5.1), with no keymap file of X-Music's
   own.
 - Tray icon with a configurable menu and scroll-to-change-volume.
 - Desktop notifications on track change, with album art.
 - **Last.fm / ListenBrainz** scrobbling with an offline queue that survives restarts.
-- Every call described once in an X-Libs `api_spec` (`src/shared/api.ts`) and offered as tools by a local MCP
-  server through X-Libs `electron/mcp`: off until turned on in Settings, on 127.0.0.1 only.
-- An `x-music-ctl` CLI, planned, built as the standard sets for a CLI on the X-Libs `agent` modules
+- Every call described once in an X-App `api_spec` (`src/shared/api.ts`) and offered as tools by a local MCP
+  server through X-App `electron/mcp`: off until turned on in Settings, on 127.0.0.1 only.
+- An `x-music-ctl` CLI, planned, built as the standard sets for a CLI on the X-App `agent` modules
   and reaching the running app through the same `api_spec` calls over its local MCP server, never a
   server or socket of its own: `x-music-ctl play`, `x-music-ctl query 'rating:>=4 genre:jazz'`.
 
-X-Music has no server, so it offers no HTTP API, OpenAPI document or `/api/mcp`; the local MCP server
-is what the standard asks of a desktop-only app, and the README says what it leaves out (the window's
-dialogs, file manager and log, and the backups). Values cross it in the units the library stores:
+The server offers the same calls over its HTTP API, an OpenAPI document and `/api/mcp`, and the desktop
+app on its local MCP server; the native dialogs and the backups' restore stay with the user at the page. Values cross it in the units the library stores:
 lengths and dates in milliseconds, ratings and the volume 0 to 100, ids as UUID strings.
 
 ---
 
 ## 11. Plugins
 
-Deferred past v1, but planned on the X-Libs plugin host from the start, as the Application Standard
+Deferred past v1, but planned on the X-App plugin host from the start, as the Application Standard
 requires of any app that can be extended, so it is not a rewrite. X-Music writes no plugin manager,
 registry, manifest format or sandbox of its own:
 
-- **One kind of plugin.** A plugin is an X-Libs plugin: a manifest (`id`, `name`, `version`, the
+- **One kind of plugin.** A plugin is an X-App plugin: a manifest (`id`, `name`, `version`, the
   `app` and `app_versions` it is meant for, what it `requires`, its `settings` fields) and a
   `start(context)`, written with `define_plugin`. X-Music says once, in its shared types, what plugins
   may reach: its `hooks` (such as `track.played` or `library.scanned`), its `providers`, its `slots`
@@ -1513,7 +1472,7 @@ registry, manifest format or sandbox of its own:
   artist bio, artwork fetch) is built as a bundled one, added with `host.add`, to keep the interfaces
   honest. Plugins the user installs go in a plugins folder read with `load_plugin_folder`, one
   subfolder each with its `package.json` and `"x-plugin"` entries.
-- **Settings and trust.** The Settings page gains a "Plugins" section, X-Libs' `PluginSettings`, with
+- **Settings and trust.** The Settings page gains a "Plugins" section, X-App's `PluginSettings`, with
   each plugin's state, an On switch and its settings fields, kept through `json_plugin_storage`.
   Folder plugins run with the app's full rights and are not sandboxed; the README will say so, and
   only plugins the user chose to install are loaded.
@@ -1564,7 +1523,7 @@ Vitest, with `fast-check` for property tests. Tests reach SQLite through Node's 
 
 ### 13.1 The load-bearing test
 
-X-Libs' filter property test: for any generated filter over any generated table, the SQL
+X-App's filter property test: for any generated filter over any generated table, the SQL
 compiler and the native predicate must return **identical id sets**. X-Music's corpus tests in
 `tests/filter_compile.test.ts` check the same over its own catalogue. Two implementations of one
 semantics are only safe because this test holds them together — a live smart playlist that
@@ -1589,7 +1548,7 @@ The SQL compiler wraps every negation in `COALESCE(..., 0)` to enforce it.
 | `tests/audio_hash.test.ts` | Hash unchanged by ID3v2 growth, ID3v1 addition and rename; FLAC STREAMINFO used when valid and ignored when zero; different audio distinguished |
 | `tests/fields.test.ts` | Field id uniqueness and **numeric id stability** — a reused id silently corrupts every library on disk, so the pins are a compatibility lock |
 | `tests/format.test.ts` | The format-string grammar, including bracketed-group elision and the renamer pattern end to end |
-| `tests/view.test.ts` | The filter stack: collapse to an AST, replacing a chip, keeping fixed chips when cleared. Virtualization arithmetic, anchored range selection and multi-key sort priority are X-Libs' and tested there |
+| `tests/view.test.ts` | The filter stack: collapse to an AST, replacing a chip, keeping fixed chips when cleared. Virtualization arithmetic, anchored range selection and multi-key sort priority are X-App's and tested there |
 | `tests/*.test.tsx` | Each view and widget X-Music adds, rendered in jsdom with `@testing-library/react` and queried by role and text: keyboard paths, accessibility roles and what each control does |
 | `bench/query.bench.ts` | The §12 budgets |
 
@@ -1608,50 +1567,37 @@ rendered tests above, by role and text, and the real window is checked by hand w
 
 ## 14. Repository layout
 
-The layout the Application Standard sets for a desktop app: `src/main`, `src/preload`, `src/web` and
-`src/shared`, with `tests/`, `docs/` and `nix/` beside them. Folders marked planned do not exist yet.
+The layout the Application Standard sets for an app on X-App's base app. `docs/architecture.md` lists
+what each folder holds. Folders marked planned do not exist yet.
 
 ```
 x-music/
 ├── src/
-│   ├── main/                 # Electron main process
-│   │   ├── db/               # opens the database file through node:sqlite
-│   │   ├── library/          # audio_hash, scanner, artwork files, (planned) watcher
-│   │   ├── play/             # the player, on X-Libs' mpv engine
-│   │   ├── tags/             # (planned) TagIO interface + implementation + write journal
-│   │   ├── ipc.ts            # the calls' handlers, typed by the shared contract
-│   │   ├── backups.ts        # daily backups of the library through X-Libs
-│   │   ├── log.ts            # the log, on X-Libs
-│   │   └── index.ts          # app lifecycle, window and local MCP server
-│   ├── preload/              # contextBridge, exposing only the declared calls
-│   ├── web/                  # the React page — deliberately thin (§2.4)
-│   │   ├── views/            # Library, Folders, Import, Duplicates, History, Settings, Navigation
-│   │   ├── widgets/          # SongList, FilterPane, PlayerBlock, TabbedLists, SongProperties, MergeView, …
-│   │   ├── stores/           # library and player state on X-Libs stores
-│   │   ├── lib/              # the IPC client, the log and the theme choice
-│   │   └── app.css           # layout only; the look is Halon's
-│   └── shared/               # imported by BOTH sides — the UI-agnostic core
-│       ├── fields.ts         # field descriptors
-│       ├── filter_shapes.ts  # filters and sorts saved in earlier shapes
-│       ├── format.ts         # the format strings, on X-Libs
-│       ├── viewstate.ts      # checking remembered browse state
-│       ├── ipc.ts            # the IPC contract
-│       ├── api.ts            # the api_spec for the local MCP server
-│       ├── library/          # the store: Drizzle schema, migrations, identity, merge, history
-│       ├── query/            # catalogue.ts, the tracks as an X-Libs filter catalogue
-│       └── import/           # gmusicbrowser's gmbrc
+│   ├── app.ts                # the define_app every part runs from
+│   ├── shared/               # imported by every host and the page: the UI-agnostic core (§2.4)
+│   │   ├── library/          # the store: Drizzle schema, migrations, identity, merge, history
+│   │   ├── query/            # the tracks as an X-App filter catalogue, and the search bar
+│   │   └── import/           # gmusicbrowser's gmbrc
+│   ├── services/             # scanning, audio hashes, artwork, the player on mpv, Picard, (planned) tags
+│   ├── daemon/               # the desktop's daemon on run_daemon
+│   ├── server/               # the web server on run_server, and the stream route
+│   ├── main/  preload/       # the desktop app, on run_desktop and run_preload
+│   └── web/                  # the React page on render_app — deliberately thin (§2.4)
+│       ├── views/            # Library, Folders, Import, Duplicates, History, Settings
+│       ├── widgets/          # SongList, FilterPane, PlayerBlock, TabbedLists, SongProperties, MergeView, …
+│       ├── stores/           # library and player state on X-App stores
+│       └── lib/              # the calls and the page's log
 ├── tests/                    # one *.test.ts or *.test.tsx per behaviour, and the helpers they share
 ├── bench/                    # performance budget benchmarks
-├── docs/                     # this spec and the to-do list
-├── nix/                      # package.nix
+├── config/                   # TypeScript, Vite, Electron, Vitest and electron-builder, from X-App's presets
+├── docs/                     # this spec, the architecture, the roadmap and the changelog
+├── nix/                      # the flake, shell.nix and app.nix, on X-App's Nix lib
 ├── scripts/                  # run.sh, the upgrade dry run
-├── resources/                # icon.svg and the icons made from it
-├── flake.nix  shell.nix      # pin node, electron and mpv
-└── electron.vite.config.ts
+└── resources/                # icon.svg and the icons made from it
 ```
 
 A CLI (§10) would add a folder of its own under `src/`, and plugins (§11) a plugins folder in the
-profile; neither exists yet. There is no `src/server`: X-Music is desktop-only (§1.1).
+profile; neither exists yet.
 
 ## 15. Roadmap
 
@@ -1696,9 +1642,9 @@ small and should land first — it covers authoritative tagging without X-Music 
 Also here: the field editor and column picker that make §3.2.1's promise true for user-defined
 fields.
 
-**M7 — Arranging the window (3 wk).** The direction in §5.1: the widgets as slots of the X-Libs
+**M7 — Arranging the window (3 wk).** The direction in §5.1: the widgets as slots of the X-App
 plugin host, the arrangement and key bindings as settings, the tree of splits and tabs, the
-arrangement editor and rebinding written in X-Libs first, drag-to-rearrange, and the shipped
+arrangement editor and rebinding written in X-App first, drag-to-rearrange, and the shipped
 arrangements to start from; the Playlist, Pictures and Context tabs (§5.2).
 
 **M8 — Polish (2 wk).** Accessibility pass (keyboard-complete, focus visible, screen reader labels),
@@ -1708,7 +1654,7 @@ tray/notifications. Theme and density are Halon's and already chosen in Settings
 Flatpak, `.deb`, Nix flake, MSI, `.dmg`), documentation. The merge history landed early, on the
 History page (§9.4.6).
 
-Post-1.0: plugins on the X-Libs host (§11), replay-gain scanner UI, lyrics/artist-info providers,
+Post-1.0: plugins on the X-App host (§11), replay-gain scanner UI, lyrics/artist-info providers,
 visualizer library, multi-library support.
 
 ### 15.1 Quod Libet parity, ranked
@@ -1726,7 +1672,7 @@ ReplayGain playback, artwork and move detection.
 2. Tag editing as Ex Falso does it: multi-track and multi-value edits, tags from path, renaming
    files, track numbers (M6). The Picard hand-off (§7.1.1) is **done**; X-Music's own editor is next.
 3. The query language in the search bar (§4.4): `field=value`, `/regex/`, numeric and date
-   comparisons, `&`, `|` and `!` (M2). **Done** as §4.4's own language on X-Libs `filter_query`;
+   comparisons, `&`, `|` and `!` (M2). **Done** as §4.4's own language on X-App `filter_query`;
    Quod Libet's `&()` and `|()` syntax remains an import to add.
 4. Playlists and saved searches you can browse and edit, with M3U, PLS and XSPF in and out (M5).
    Browsing and editing are **done**: a Playlists tab beside the queue opens one as a chip on the
@@ -1757,8 +1703,7 @@ out of the library, ratings from play counts and skipping by rating, a filesyste
 and CSV export, pause on screen lock, a waveform seek bar, MusicBrainz album lookup, AcoustID.
 
 **Tier 4 — after 1.0.** Internet radio, podcasts, device sync, the plugin ecosystem (§11),
-translations, and an MPD-protocol server for phone remotes, which needs a decision against the
-desktop-only deviation first.
+translations, and an MPD-protocol server for phone remotes.
 
 **Not adopted.** Soundcloud, Squeezebox, MQTT, chat-status integrations, the Python console and
 Quod Libet's theme switcher; the reasons are in §18.
@@ -1777,7 +1722,7 @@ Quod Libet's theme switcher; the reasons are in §18.
 | React, per the X-Tech Application Standard | The standard changes its UI framework. Cheap by construction (§2.4). |
 | mpv default engine, over its JSON IPC socket | Packaging friction on Windows/macOS → promote a Web Audio or native fallback |
 | `node-taglib-sharp` for tags | Golden-file failures it cannot fix → swap the `TagIO` implementation for a mutagen sidecar (Appendix A.5) |
-| Arrangement and key bindings as X-Libs settings and plugin slots, not a layout file or DSL of X-Music's own (§5.1) | The Application Standard changes how apps are extended or keep settings |
+| Arrangement and key bindings as X-App settings and plugin slots, not a layout file or DSL of X-Music's own (§5.1) | The Application Standard changes how apps are extended or keep settings |
 | Stable numeric field ids | Never reversible. Reusing one corrupts every library already on disk. |
 
 ## 17. Open questions
@@ -2009,7 +1954,7 @@ the most interesting decisions in the document.
 
 | Capability | gmb | QL | Status | Note |
 |---|---|---|---|---|
-| Fully user-composed window layout | ✓ (`.layout`) | — | **In v1** | §5 — X-Music's headline feature, on the X-Libs plugin host and settings |
+| Fully user-composed window layout | ✓ (`.layout`) | — | **In v1** | §5 — X-Music's headline feature, on the X-App plugin host and settings |
 | Multiple shipped arrangements, switchable at runtime | ✓ | — | **In v1** | §5.3 |
 | Detached/floating panel windows | ✓ | — | **Decide** | Multi-window in a WebView shell is real work |
 | Desktop widget mode (borderless always-on-top) | ✓ (plugin) | — | **Decide** | Falls out of arrangements + a window-mode flag |
@@ -2019,11 +1964,11 @@ the most interesting decisions in the document.
 | Title-bar / taskbar now-playing text | ✓ (plugin) | ✓ | **In v1** | Format strings, §5.5 |
 | Desktop notifications with art | ✓ | ✓ | **In v1** | §10 |
 | Configurable context menus | ✓ | ✓ | **In v1** | §6.1 |
-| Rebindable keyboard shortcuts | partial | ✓ | **In v1** | §5.1, §10 — a setting, through X-Libs |
+| Rebindable keyboard shortcuts | partial | ✓ | **In v1** | §5.1, §10 — a setting, through X-App |
 | Global media keys | ✓ | ✓ | **In v1** | §10 |
 | Theming beyond the toolkit theme | limited | limited | **Reject** | X-Music is styled by Halon, like every X-app, with its light, dark and density choices (§5.4) |
 | Density / compact modes | — | ✓ | **In v1** | §5.4, Halon's three densities; done |
-| Icon theme override | ✓ | ✓ | **Reject** | The icons are X-Libs' line icons in Halon's style, the same in every X-app |
+| Icon theme override | ✓ | ✓ | **Reject** | The icons are X-App's line icons in Halon's style, the same in every X-app |
 | Localization / translations | ✓ (30+) | ✓ | **Post-1.0** | String extraction from day one, translation after 1.0 |
 | Accessibility: full keyboard + screen reader | weak | weak | **In v1** | §M8 — both references are poor here; not an excuse |
 
@@ -2034,13 +1979,13 @@ the most interesting decisions in the document.
 | MPRIS2 | ✓ | ✓ | **In v1** | §10 |
 | Last.fm scrobbling | ✓ | ✓ | **In v1** | §10 |
 | ListenBrainz | — | ✓ | **In v1** | §10 |
-| Command-line control | ✓ | ✓ (`quodlibet --next`) | **In v1** | `x-music-ctl` on the X-Libs `agent` modules, §10 |
+| Command-line control | ✓ | ✓ (`quodlibet --next`) | **In v1** | `x-music-ctl` on the X-App `agent` modules, §10 |
 | Named-pipe/FIFO control | ✓ | — | **Reject** | Superseded by the local MCP server and the CLI (§10) |
-| HTTP remote control / web UI | — | ✓ (plugin) | **In v1** (local MCP) / **Reject** (web UI) | §10; the local MCP server offers every library and player call on this computer. A web UI needs a server, and X-Music is desktop-only by a written deviation (§1.1) |
+| HTTP remote control / web UI | — | ✓ (plugin) | **In v1** | §10; the server is the web UI and offers every call over HTTP and MCP, and the desktop's local MCP server offers every library and player call on this computer |
 | "Run a command on track change" hooks | ✓ | ✓ | **Decide** | Powerful and a security surface; needs an explicit opt-in model |
 | Custom user commands on selection (`%f`, `%s`) | ✓ | ✓ | **Decide** | Same decision as above |
 | Squeezebox / MQTT / external device sync | — | ✓ (plugins) | **Reject** | Plugin territory if anyone wants it |
-| MPD-protocol server, so phone MPD clients act as a remote | — | ✓ (plugin) | **Decide** | A network listener against the desktop-only deviation (§1.1); §15.1 tier 4 |
+| MPD-protocol server, so phone MPD clients act as a remote | — | ✓ (plugin) | **Decide** | The Android app already plays from the server; an MPD server would let other clients drive the desktop's mpv; §15.1 tier 4 |
 | Portable-device sync (MTP/iPod) | — | ✓ (plugin) | **Post-1.0** | Plugin, §11 |
 | Plugin system | ✓ (Perl) | ✓ (Python, ~100 plugins) | **Post-1.0** | §11 |
 | Autosave / crash-safe library persistence | ✓ (plugin) | ✓ | **In v1** | SQLite WAL makes this structural, not a plugin |
@@ -2053,7 +1998,7 @@ the most interesting decisions in the document.
 | Content-hash move detection | **In v1** | §9.1 |
 | Filter AST as a first-class shareable artifact | **In v1** | §4.1 |
 | Listening-history analytics (year in review, trends) | **Decide** | The data is already there; the UI is the cost |
-| Multi-device library sync | **Reject** for now | X-Music is desktop-only with no server, a deviation written in the README, so nothing syncs. Were that to change, sync goes through the X-Libs sync modules as the standard requires, never a sync or CRDT of X-Music's own; the UUID row ids and the append-only play history already suit it |
+| Multi-device library sync | **In v1** | Through the base app's sync, never a sync of X-Music's own. Rows two hosts scanning the same files both make get ids derived from what they are, so both make the same row; play counts are last-writer-wins for now (roadmap) |
 | Rating propagation rules (rate an album → rate its tracks) | **Decide** | Small, opinionated, easy to get wrong |
 | Library health report (missing art, no genre, bad encodings) | **Decide** | A set of shipped smart filters may be enough |
 
