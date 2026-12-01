@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { posix } from 'node:path'
 import fc from 'fast-check'
 
-import { clear_library_backed_up } from '../src/main/backups.ts'
 import { folder_of } from '../src/shared/library/albums.ts'
 import { join_path } from '../src/shared/import/gmb_import.ts'
 import { record_history } from '../src/shared/library/history.ts'
@@ -13,12 +12,19 @@ import { create_upserter } from '../src/shared/library/identity.ts'
 import {
   add_root, enabled_root_paths, library_stats, list_roots, mark_roots_scanned, remove_root
 } from '../src/shared/library/store.ts'
+import { create_scanner, files_methods } from '../src/services/files.ts'
 import { fresh_db, type TestDb } from './sqlite.ts'
 
 let db: TestDb
 
 beforeEach(() => { db = fresh_db() })
 afterEach(() => db.close())
+
+// Clears the library as the music folders' host table does, backing up through the hook given first.
+function clear_with(back_up: () => Promise<void>) {
+  const context = { database: () => db, back_up, wrote: () => undefined, emit: () => undefined, files: null }
+  return files_methods(context as never, create_scanner(context)).clear_library()
+}
 
 const count = (table: string): number => (db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
 
@@ -50,8 +56,8 @@ describe('library counts', () => {
   it('counts tracks, files, albums, missing files and total length', () => {
     fill()
 
-    expect(library_stats(db, '/tmp/library.db')).toEqual({
-      tracks: 2, media: 2, albums: 1, missing: 1, total_ms: 3000, schema_version: 3, path: '/tmp/library.db'
+    expect(library_stats(db)).toEqual({
+      tracks: 2, media: 2, albums: 1, missing: 1, total_ms: 3000, schema_version: 3
     })
   })
 })
@@ -62,9 +68,7 @@ describe('clearing the library', () => {
     add_root(db, '/music')
     db.prepare("INSERT INTO settings (key, value) VALUES ('ui.density', '\"compact\"')").run()
     const order: string[] = []
-    const backups = { create: async () => { order.push(`backup with ${count('tracks')} tracks`); return { name: 'b', automatic: false, size: 0, created: '' } as never } }
-
-    await clear_library_backed_up(db, backups)
+    await clear_with(async () => void order.push(`backup with ${count('tracks')} tracks`))
 
     expect(order).toEqual(['backup with 2 tracks'])
     for (const table of ['tracks', 'media', 'albums', 'values_', 'track_values', 'play_history', 'merge_journal', 'track_versions']) {
@@ -76,9 +80,7 @@ describe('clearing the library', () => {
 
   it('leaves the library as it is when the backup fails', async () => {
     fill()
-    const backups = { create: async () => { throw new Error('disk full') } }
-
-    await expect(clear_library_backed_up(db, backups)).rejects.toThrow('disk full')
+    await expect(clear_with(async () => { throw new Error('disk full') })).rejects.toThrow('disk full')
 
     expect(count('tracks')).toBe(2)
   })

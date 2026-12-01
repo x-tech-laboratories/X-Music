@@ -6,7 +6,7 @@ import { mkdtemp, rm, mkdir, writeFile, rename, utimes } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { scan_roots } from '../src/main/library/scan.ts'
+import { scan_roots } from '../src/services/scan.ts'
 import { new_id } from '../src/shared/library/database.ts'
 import { add_track, fresh_db, type TestDb } from './sqlite.ts'
 

@@ -33,7 +33,7 @@ describe('names on the wire', () => {
     db.prepare('INSERT INTO play_history (id, track_id, at, kind) VALUES (?, ?, 5, 0)').run(new_id(), first)
     add_root(db, '/music')
 
-    expect_snake_case(library_stats(db, '/tmp/library.db'))
+    expect_snake_case(library_stats(db))
     expect_snake_case(list_roots(db))
     expect_snake_case(find_duplicates(db, { reasons: ['tags'] }))
     expect_snake_case(merge_preview(db, [first, second]))

@@ -6,7 +6,9 @@ import { existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { resolve_artwork } from '../src/main/library/artwork.ts'
+import { folder_file_store } from '@x-tech-laboratories/x-app/node_file_store'
+
+import { resolve_artwork } from '../src/services/artwork.ts'
 import { has_live_library, open_live_copy } from './live.ts'
 
 describe.runIf(has_live_library())('artwork against the real library', () => {
@@ -21,9 +23,9 @@ describe.runIf(has_live_library())('artwork against the real library', () => {
 
     const tally: Record<string, number> = {}
     for (const id of ids) {
-      const art = await resolve_artwork(db, id, { cache_dir: cache })
+      const art = await resolve_artwork(db, id, folder_file_store(cache))
       tally[art.source] = (tally[art.source] ?? 0) + 1
-      if (art.path) expect(existsSync(art.path)).toBe(true)
+      if (art.hash) expect(existsSync(join(cache, art.hash))).toBe(true)
     }
 
     console.log(`  ${ids.length} tracks -> ${JSON.stringify(tally)}`)
