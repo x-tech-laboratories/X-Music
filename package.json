@@ -29,7 +29,7 @@
     "upgrade:dry-run": "node scripts/dry_run_upgrade.ts"
   },
   "dependencies": {
-    "@capacitor/app": "^8.1.2",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^8.6.3",
     "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
