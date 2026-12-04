@@ -40,7 +40,7 @@
     "@x-tech-laboratories/halon": "^0.35.2",
     "@x-tech-laboratories/x-app": "^0.137.0",
     "fastify": "^5.12.8",
-    "music-metadata": "^12.8.0",
+    "music-metadata": "^13.0.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
