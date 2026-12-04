@@ -5,7 +5,7 @@ whose tables every device keeps and syncs, the covers it syncs as files, and the
 computer or server answers for itself because they need its disks or programs: its music folders, the desktop's
 player, and Picard.
 
-![X-Music's hosts: the desktop app plays through mpv from its own copy of the library, the server on Heimdall keeps a synced copy and streams its music folders to a browser and the Android app, and Syncthing keeps the music files alike on both](diagrams/system.png)
+![X-Music's hosts: the desktop app plays through mpv from its own copy of the library, the home server keeps a synced copy and streams its music folders to a browser and the Android app, and Syncthing keeps the music files alike on both](diagrams/system.png)
 
 The drawing's source is `docs/diagrams/system.drawio`; export it to `system.png` again after changing it.
 
