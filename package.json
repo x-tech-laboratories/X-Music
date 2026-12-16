@@ -72,5 +72,15 @@
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@electron/asar": "^4.3.4",
+    "tar": "^8.1.9",
+    "semver@7": "^7.8.6",
+    "minimatch@9": "^11.0.13",
+    "minimatch@10": "^11.0.13",
+    "temp": {
+      "rimraf": "^6.1.4"
+    }
+  }
 }
