@@ -1,6 +1,6 @@
 # X-Music — Design Specification
 
-**Status:** v0.3 · skeleton implemented · see architecture.md for what runs today and roadmap.md for what is unfinished
+**Status:** v0.3 · skeleton implemented · see architecture.md for what runs today and the GitHub issues for what is unfinished
 **One line:** a music player with gmusicbrowser's data model and power, on the desktop and from your own
 server, drawn with the X-App widgets and styled by Halon, in a window the user can rearrange.
 
@@ -1590,7 +1590,7 @@ x-music/
 ├── tests/                    # one *.test.ts or *.test.tsx per behaviour, and the helpers they share
 ├── bench/                    # performance budget benchmarks
 ├── config/                   # TypeScript, Vite, Electron, Vitest and electron-builder, from X-App's presets
-├── docs/                     # this spec, the architecture, the roadmap and the changelog
+├── docs/                     # this spec, the architecture, and the roadmap
 ├── nix/                      # the flake, shell.nix and app.nix, on X-App's Nix lib
 ├── scripts/                  # run.sh, the upgrade dry run
 └── resources/                # icon.svg and the icons made from it
@@ -1998,7 +1998,7 @@ the most interesting decisions in the document.
 | Content-hash move detection | **In v1** | §9.1 |
 | Filter AST as a first-class shareable artifact | **In v1** | §4.1 |
 | Listening-history analytics (year in review, trends) | **Decide** | The data is already there; the UI is the cost |
-| Multi-device library sync | **In v1** | Through the base app's sync, never a sync of X-Music's own. Rows two hosts scanning the same files both make get ids derived from what they are, so both make the same row; play counts are last-writer-wins for now (roadmap) |
+| Multi-device library sync | **In v1** | Through the base app's sync, never a sync of X-Music's own. Rows two hosts scanning the same files both make get ids derived from what they are, so both make the same row; play counts are last-writer-wins for now (issue #96) |
 | Rating propagation rules (rate an album → rate its tracks) | **Decide** | Small, opinionated, easy to get wrong |
 | Library health report (missing art, no genre, bad encodings) | **Decide** | A set of shipped smart filters may be enough |
 

@@ -74,7 +74,7 @@ random ones:
 A file scanned on both hosts therefore makes the same rows, and sync finds nothing to fight over. Whether a file is
 there (`media.present`, `media.last_seen`) is each device's own and is not synced, and so are the music folders
 (`roots`). A play count is a plain column, so when two devices play the same track while apart, the last write wins
-(see the [roadmap](roadmap.md)).
+(see [issue #96](https://github.com/x-tech-laboratories/X-Music/issues/96)).
 
 Covers are kept as X-App synced files in a `covers` folder, each named by its sha256, which `artwork.hash` holds. Sync
 sends the ones the library still names. Covers cached by an older X-Music are moved in once, when the daemon starts.

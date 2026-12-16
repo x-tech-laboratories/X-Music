@@ -12,7 +12,7 @@ Application Standard or the Design Guidelines (below), the standards win; fix th
 - `npm run typecheck` and `npm test` must pass before you propose a change.
 - Run only the tests for what you changed while working (`npx vitest run tests/<file>`); CI runs the full suite.
 - To run or screenshot the real app, use the `run-x-music` skill in `.claude/skills/`.
-- Known bugs and unfinished work go in `docs/roadmap.md`, and each change in `docs/changelog.md`.
+- Known bugs and unfinished work are GitHub issues; `docs/roadmap.md` keeps only long-term themes. Release notes come from the Conventional Commit titles, so there is no changelog.
 
 ## Rules
 

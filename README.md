@@ -138,7 +138,7 @@ The hosts log at the levels `X_MUSIC_LOG` sets: a level (`critical`, `error`, `w
 scope, such as `warn,play:debug`. The desktop's daemon writes its log to `daemon.log` in the profile folder, and the
 server to its journal. `X_MUSIC_MPV` names the mpv to play with when none is on `PATH`.
 
-See [docs/architecture.md](docs/architecture.md) for how it fits together, [docs/roadmap.md](docs/roadmap.md) for
+See [docs/architecture.md](docs/architecture.md) for how it fits together, [docs/roadmap.md](docs/roadmap.md) and the [issues](https://github.com/x-tech-laboratories/X-Music/issues) for
 what is known to be wrong or unfinished, and DESIGN-SPEC §13 for the tests. The load-bearing one is
 `tests/filter_compile.test.ts`, which checks the SQL filters against the in-memory ones over a generated library.
 
