@@ -36,7 +36,7 @@ same recording?*) and is a hint on the track, never a key.
 ## Your data
 
 The library is kept in `library.db`: in the desktop app's profile folder (`~/.config/x-music` on Linux), and on the
-server where its config says. Settings → Sync pairs devices, and every device keeps a full copy. The covers sync with
+server where its config says. Settings → Sync links devices, and every device keeps a full copy. The covers sync with
 it. The music files do not: keep them alike with Syncthing or a shared disk, at the same path on every host. Each
 host's music folders, and which files it has, are its own.
 
@@ -63,12 +63,31 @@ puts every track back exactly, plays and playlist places included.
 
 The Folders page adds music folders and scans them. Scanning reads tags only: it never overwrites X-Music's own
 ratings or play counts, it recognises moved and renamed files by their audio, and it flags files that have gone rather
-than deleting their tracks. On the server, only an admin sees the server's folders.
+than deleting their tracks. On the server, the server's folders are seen once signed in.
 
 The Import page reads a gmusicbrowser `gmbrc`: ratings, play and skip counts, the full play history, genres,
 groupings, labels and saved lists. A preview parses the file without writing anything, so you see the counts first.
 
 Both can be run again: running either twice, or both in either order, duplicates nothing.
+
+## Syncing your devices
+
+Every copy of the library is a peer of the others: the server and each desktop app, syncing over
+[js-libp2p](https://libp2p.io) through X-App, with no account involved. Link two of them once: press **Link a device**
+under **Settings → Sync** on either one, pick the other from the devices found on the network (or type its address),
+and check that both show the same code before accepting on both. The two copies merge, the newest change to each value
+winning, and the other linked devices are introduced. After that, changes go both ways within seconds, pass on through
+any device both reach, and a device that is offline catches up once it is back. **Remove** stops a device syncing.
+The Android app keeps no copy: it plays from the server it signs in to.
+
+A computer or server syncs on port **27801**, over TCP and over UDP (WebRTC-Direct), both of which a firewall must
+let in; it was 7801 before. `X_MUSIC_PEER_PORT`, the port under **Settings → Sync → Advanced** or the NixOS
+option `syncPort` move it. Old and new versions do not sync with each other, so update every device together. Every
+call between two devices is sealed with their keys and travels Noise-encrypted.
+
+**Daemon settings**, folded at the end of the desktop app's Settings, choose which daemon the window works on: this
+computer's, or another at its https address, signed in once with its owner's password. They also say whether web pages
+on other devices may reach this computer's daemon, always over https. None of it changes sync between devices.
 
 ## Searching
 
@@ -93,12 +112,18 @@ On NixOS, the flake's module runs it:
 inputs.x-music.url = "github:x-tech-laboratories/X-Music?dir=nix";
 # in a configuration:
 imports = [ inputs.x-music.nixosModules.default ];
-services.x-music.enable = true;   # port 7800
+services.x-music = {
+  enable = true;                         # the page on port 7800
+  adminsFile = "/etc/x-music/owner";     # the owner's password hash
+  openFirewall = true;                   # port 7800, and syncPort (27801) on TCP and UDP
+};
 ```
 
-Elsewhere, `npm start` serves the page and the API on port 7800. It reads `X_MUSIC_CONFIG` (see
-`config.example.json`) and the accounts file `X_MUSIC_PASSWORD_HASH_FILE`, which `npm run hash-password -- <name>`
-writes. Then sign in as the admin and add the server's music folders under Folders.
+Elsewhere, `npm start` serves the page and the API on port 7800, and syncs on port 27801 over TCP and UDP. It reads
+`X_MUSIC_CONFIG` (see `config.example.json`) and the owner's password hash from the file `X_MUSIC_PASSWORD_HASH_FILE`
+names, which `npm run hash-password -- <file>` writes, asking for the password rather than taking it on the command
+line. An install has one owner and no other users: sign in with the password alone, and add the server's music folders
+under Folders. An older accounts file with several lines signs in with the first.
 
 A reverse proxy in front of it should not buffer `/api/stream/` and should allow long reads, since a song streams for
 minutes.

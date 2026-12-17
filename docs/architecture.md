@@ -20,6 +20,15 @@ The drawing's source is `docs/diagrams/system.drawio`; export it to `system.png`
 - **The Android app** is a portal onto the server. An `<audio>` element sends no bearer token, so the page asks the server
   for a signed link to the one file (`page().media_src`, X-App's `server/media_links`).
 
+Every copy is an X-App sync peer: two copies link once with **Link a device**, both showing the same code, which the
+user accepts on both, and then send each other their changes over [js-libp2p](https://libp2p.io), Noise-encrypted.
+Each daemon, the server's included, is a libp2p node whose peer ID comes from `sync-peer-key` beside the database;
+devices find each other by mDNS. Daemons listen on TCP and UDP (WebRTC-Direct) on the sync port **27801**
+(`ports.peer` in `src/app.ts`; X-App keeps every app's from 10000 to 32767), which `X_MUSIC_PEER_PORT`, Settings or the
+NixOS module's `syncPort` move. `POST /api/device/get_sync_status` on the daemon's socket lists the node's addresses,
+each ending in `/p2p/` and its peer ID. An install has one owner, who signs in with a password alone, from the
+`X_MUSIC_PASSWORD_HASH_FILE` file; there are no other users or roles.
+
 Every host shows the same page. Where the host has no `player` table, the page runs its own queue on X-App's
 `PlayQueue` and `AudioEngine`, so the queue, repeat, shuffle and play counting behave alike on mpv and in `<audio>`.
 
@@ -99,6 +108,7 @@ files come from `get_playable_media` and whose address comes from `page().media_
 
 The flake lives in `nix/`, reached as `github:x-tech-laboratories/X-Music?dir=nix`: `packages.default` is the server
 and the built page, `packages.desktop` the desktop app with mpv on its path, and `nixosModules.default` the server's
-NixOS module (`services.x-music`, port 7800), all from X-App's Nix lib. CI runs X-App's actions: build, tests and
+NixOS module (`services.x-music`, port 7800, `syncPort` 27801 from `sync_port` in `nix/app.nix`, both opened by
+`openFirewall`), all from X-App's Nix lib. CI runs X-App's actions: build, tests and
 lint on every push and pull request. On every push to main it also builds the desktop AppImage and Flatpak and the
 Android APK, released as the latest GitHub release.
