@@ -79,6 +79,8 @@ const rows = async (): Promise<HTMLElement[]> => {
 }
 
 beforeEach(() => {
+  // X-App's tables remember their sort by caption, so one test's sort would carry into the next.
+  localStorage.clear()
   install_history()
 })
 
