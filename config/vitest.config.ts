@@ -18,7 +18,6 @@ export default defineConfig({
       // The library and the hosts' own work; the page is tested through its views but not held to the floor.
       include: ["src/shared/**", "src/services/**"],
       thresholds: {
-        autoUpdate: (new_threshold) => Math.floor(new_threshold),
         lines: 95,
         functions: 93,
         branches: 82,
