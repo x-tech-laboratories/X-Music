@@ -9,6 +9,8 @@
   desktop_comment = "A music player with a real library engine";
   desktop_categories = [ "AudioVideo" "Audio" "Player" ];
   port = 7800;
+  # The daemon's libp2p sync port, TCP and UDP, which the module's syncPort defaults to and openFirewall opens.
+  sync_port = 27801;
   database_file = "library.db";
   sync_example = "https://music.example.org/api/";
   # The hosts' own work, which the server runs too: scanning, covers and the stream.

@@ -38,7 +38,7 @@ export const app = define_app({
   // The file and backup names an older version used, so its library and backups carry on.
   database_file: 'library.db',
   backup_prefix: 'library',
-  ports: { server: 7800, peer: 7801 },
+  ports: { server: 7800, peer: 27801 },
   server_example: 'https://music.example.org',
   token_prefix: 'xm',
   synced_theme: true,
