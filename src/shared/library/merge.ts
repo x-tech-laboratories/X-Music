@@ -477,30 +477,33 @@ export function unmerge(database: SqlDatabase, batch_id: string): UnmergeResult 
       }
     }
 
-    const ids = before.tracks.map((t) => t.id)
+    // A survivor merged away by a later merge is not here to take its rows back; what it held now belongs to the later survivor, and only the tracks this merge took get theirs.
+    const present = new Set(db.select({ id: tracks.id }).from(tracks).where(inArray(tracks.id, before.tracks.map((t) => t.id))).all().map((r) => r.id))
+    const ids = [...present]
+    const here = <T extends { track_id: string }>(rows: T[]): T[] => rows.filter((r) => present.has(r.track_id))
 
     db.delete(track_values).where(inArray(track_values.track_id, ids)).run()
     db.delete(track_extras).where(inArray(track_extras.track_id, ids)).run()
 
-    for (const r of before.sets) {
+    for (const r of here(before.sets)) {
       db.insert(track_values).values({ track_id: r.track_id, field_id: r.field_id, value_id: intern_value(database, r.field_id, r.value), ordinal: r.ordinal }).onConflictDoNothing().run()
     }
 
-    for (const r of before.extras) {
+    for (const r of here(before.extras)) {
       db.insert(track_extras).values({ track_id: r.track_id, field_id: r.field_id, value: r.value }).onConflictDoNothing().run()
     }
 
-    for (const m of before.media) db.update(media_table).set({ track_id: m.track_id }).where(eq(media_table.id, m.id)).run()
+    for (const m of here(before.media)) db.update(media_table).set({ track_id: m.track_id }).where(eq(media_table.id, m.id)).run()
 
     // Raw because Drizzle has no UPDATE OR IGNORE, which leaves a play where the track already has one at that moment.
-    for (const h of before.history) run(database, 'UPDATE OR IGNORE play_history SET track_id = ? WHERE id = ?', h.track_id, h.id)
+    for (const h of here(before.history)) run(database, 'UPDATE OR IGNORE play_history SET track_id = ? WHERE id = ?', h.track_id, h.id)
 
-    for (const h of before.historyDeleted) {
+    for (const h of here(before.historyDeleted)) {
       db.insert(play_history).values({ id: play_id(h.track_id, h.at, h.kind), track_id: h.track_id, at: h.at, kind: h.kind, position_ms: h.position_ms ?? null }).onConflictDoNothing().run()
     }
 
     db.delete(playlist_tracks).where(inArray(playlist_tracks.track_id, ids)).run()
-    for (const p of before.playlists) {
+    for (const p of here(before.playlists)) {
       db.insert(playlist_tracks).values({ playlist_id: p.playlist_id, track_id: p.track_id, position: p.position }).onConflictDoNothing().run()
     }
 
