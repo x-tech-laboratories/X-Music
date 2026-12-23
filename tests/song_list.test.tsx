@@ -9,7 +9,7 @@ import { files_api, library_api, player_api } from '../src/shared/api.ts'
 import type { TrackRow } from '../src/shared/types.ts'
 import { browse, library, results } from '../src/web/stores/library.ts'
 import { player, player_status } from '../src/web/stores/player.ts'
-import { SongList } from '../src/web/widgets/SongList.tsx'
+import { columns, SongList } from '../src/web/widgets/SongList.tsx'
 import { install_bridge } from './bridge.ts'
 
 // ============================================================================
@@ -364,5 +364,17 @@ describe('a random sort', () => {
       [{ field: 'random', descending: false, seed: key!.seed }],
       [{ field: 'random', descending: true, seed: key!.seed }]
     ])
+  })
+})
+
+// ============================================================================
+// Column widths
+// ============================================================================
+
+describe('default column widths', () => {
+  it('fit beside the sidebar of a 1377 pixel window, so Year is not cut off', () => {
+    const total = columns.reduce((sum, column) => sum + (column.width ?? 0), 0)
+
+    expect(total).toBeLessThanOrEqual(880)
   })
 })

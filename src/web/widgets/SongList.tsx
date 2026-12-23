@@ -46,13 +46,14 @@ const column = (id: string, width: number, cell: (track: TrackRow) => ReactNode,
   class: number ? 'number' : undefined
 })
 
-const columns: TableColumn<TrackRow>[] = [
-  column('track_number', 56, (track) => track.track_number ?? '', true),
-  column('title', 320, (track) => track.title ?? ''),
-  column('artist', 220, (track) => track.artist ?? ''),
-  column('album', 220, (track) => track.album ?? ''),
-  column('year', 60, (track) => track.year ?? '', true),
-  column('length', 70, (track) => format_clock(track.length_ms, ''), true),
+// Default widths add up to what the table has beside the sidebar of a 1377 pixel window, so no column starts cut off.
+export const columns: TableColumn<TrackRow>[] = [
+  column('track_number', 52, (track) => track.track_number ?? '', true),
+  column('title', 200, (track) => track.title ?? ''),
+  column('artist', 150, (track) => track.artist ?? ''),
+  column('album', 150, (track) => track.album ?? ''),
+  column('year', 52, (track) => track.year ?? '', true),
+  column('length', 60, (track) => format_clock(track.length_ms, ''), true),
   column('rating', 96, (track) => (
     <Rating value={rating_to_stars(track.rating)} label={`Rating of ${track.title ?? 'this track'}`} on_change={(stars) => void rate([track.id], stars)} />
   )),
