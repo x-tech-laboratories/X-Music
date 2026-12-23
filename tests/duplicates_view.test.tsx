@@ -50,8 +50,8 @@ describe('duplicates view', () => {
     show_page()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Duplicates' })).toBeTruthy()
-    const similar = screen.getByRole('switch', { name: 'Similar tags and length' }) as HTMLInputElement
-    expect(similar.checked).toBe(false)
+    const similar = screen.getByRole('switch', { name: 'Similar tags and length' })
+    expect(similar.getAttribute('aria-checked')).toBe('false')
     expect(screen.queryByRole('textbox', { name: 'Length tolerance' })).toBeNull()
     await act(async () => fireEvent.click(similar))
     await act(async () => fireEvent.click(screen.getByRole('switch', { name: 'MusicBrainz recording' })))
