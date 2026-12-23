@@ -22,8 +22,8 @@ describe('api spec', () => {
 
   it('keeps Picard to this computer\'s own window, and lets the local MCP server reach the player', () => {
     expect(app.host_tables.picard!.network).toBe('none')
-    expect(app.tables_on('desktop', true)).toEqual(['library_files', 'player'])
-    expect(app.tables_on('server', true)).toEqual(['library_files'])
+    expect(app.tables_on('desktop', true)).toEqual(['library_files', 'player', 'plugin_installs'])
+    expect(app.tables_on('server', true)).toEqual(['library_files', 'plugin_installs'])
   })
 
   it('marks only the calls that read as read-only, never a merge, a clear or a restore', () => {
