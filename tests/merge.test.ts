@@ -297,6 +297,25 @@ describe('unmerge', () => {
     expect(count('SELECT COUNT(*) AS n FROM play_history')).toBe(2)
   })
 
+  it('returns plays to their track when the merge survivor was itself merged away later', () => {
+    const a = make_track({ title: 'A' })
+    const b = make_track({ title: 'B' })
+    const c = make_track({ title: 'C' })
+    add_history(a, 1000)
+    add_history(b, 2000)
+    add_history(c, 3000)
+
+    const first = merge_tracks(db, { ids: [a, b], survivor: b })
+    merge_tracks(db, { ids: [b, c], survivor: c })
+    unmerge(db, first.batch_id)
+
+    const owner = (at: number): string | undefined =>
+      (db.prepare('SELECT track_id FROM play_history WHERE at = ?').get(at) as { track_id: string } | undefined)?.track_id
+    expect(owner(1000)).toBe(a)
+    expect(owner(2000)).toBe(c)
+    expect(owner(3000)).toBe(c)
+  })
+
   it('restores playlist membership', () => {
     const a = make_track()
     const b = make_track()
