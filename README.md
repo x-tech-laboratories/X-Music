@@ -4,6 +4,8 @@
 
 <a href="https://liberapay.com/BeatLink/donate"><img alt="Donate using Liberapay" src="https://liberapay.com/assets/widgets/donate.svg"></a> <a href="https://ko-fi.com/I4V52ANK6N"><img alt="Support me on Ko-fi" src="https://ko-fi.com/img/githubbutton_sm.svg"></a>
 
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/x-tech-laboratories/X-Music"><img alt="Get it on Obtainium" src="https://x-tech-laboratories.github.io/obtainium.png" height="48"></a>
+
 A music player with gmusicbrowser's data model and power: a real library of tracks, ratings, plays and playlists,
 filtered and sorted on any field. It runs on X-App's base app and is styled by Halon. On the desktop it plays through mpv
 from its own copy of the library. Your own server keeps a synced copy and streams its music to a browser or the
