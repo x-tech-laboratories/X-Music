@@ -2,7 +2,7 @@
 // making the same rows, the server streaming only its own music folders, older cached covers moving to the synced
 // files, and the page's own player streaming through the server.
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -133,5 +133,15 @@ describe('covers an older X-Music cached', () => {
     expect(await adopt_cached_covers(db, store)).toBe(1)
     expect(await store.has(hash)).toBe(true)
     expect(await adopt_cached_covers(db, store)).toBe(0)
+  })
+})
+
+// ── Page ─────────────────────────────────────────────────────────────────────
+
+describe('the page\'s content policy', () => {
+  it('lets the page load a plugin, whose page side is imported from a data: address', () => {
+    const page = readFileSync(new URL('../src/web/index.html', import.meta.url), 'utf8')
+
+    expect(page).toContain("script-src 'self' data:;")
   })
 })

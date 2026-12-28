@@ -63,13 +63,13 @@ function Around({ children }: { children: ReactNode }) {
   }, [])
 
   use_shortcuts([
-    { keys: 'ctrl+space', run: () => void player.toggle() },
-    { keys: 'alt+arrowright', run: () => void player.next() },
-    { keys: 'alt+arrowleft', run: () => void player.previous() },
-    { keys: 'shift+arrowright', run: () => seek_by(SEEK_STEP_IN_MILLISECONDS) },
-    { keys: 'shift+arrowleft', run: () => seek_by(-SEEK_STEP_IN_MILLISECONDS) },
-    { keys: 'mod+f', run: focus_search },
-    { keys: '/', run: focus_search }
+    { keys: 'ctrl+space', label: 'Play or pause', run: () => void player.toggle() },
+    { keys: 'alt+arrowright', label: 'Next track', run: () => void player.next() },
+    { keys: 'alt+arrowleft', label: 'Previous track', run: () => void player.previous() },
+    { keys: 'shift+arrowright', label: 'Seek forward', run: () => seek_by(SEEK_STEP_IN_MILLISECONDS) },
+    { keys: 'shift+arrowleft', label: 'Seek back', run: () => seek_by(-SEEK_STEP_IN_MILLISECONDS) },
+    { keys: 'mod+f', label: 'Search the library', run: focus_search },
+    { keys: '/', label: 'Search the library', run: focus_search }
   ])
 
   return <>{children}</>

@@ -103,6 +103,18 @@ describe('navigation', () => {
     expect(within(views_nav()).queryByRole('link', { current: 'page' })).toBeNull()
   })
 
+  it('says what every shortcut does in the keyboard shortcuts window', async () => {
+    render(<App />)
+
+    fireEvent.keyDown(document.body, { key: '?' })
+
+    const shortcuts = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })
+    for (const label of ['Play or pause', 'Next track', 'Previous track', 'Seek forward', 'Seek back', 'Search the library']) {
+      expect(within(shortcuts).getByText(label)).toBeTruthy()
+    }
+    expect(within(shortcuts).queryByText(/No description/)).toBeNull()
+  })
+
   it('opens the library on an empty route', async () => {
     window.location.hash = ''
     render(<App />)
